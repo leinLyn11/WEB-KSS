@@ -1,0 +1,33 @@
+<%- include('../partials/head', { title: (row ? 'Ubah ' : 'Tambah ') + ent.title }) %>
+<div class="page-head"><h1><%= row ? 'Ubah' : 'Tambah' %> <%= ent.title %></h1><a class="btn ghost" href="/admin/master/<%= key %>">&larr; Kembali</a></div>
+<section class="card">
+  <form method="post" action="<%= row ? '/admin/master/' + key + '/' + row[ent.id] : '/admin/master/' + key %>" class="form">
+    <% ent.fields.forEach(function (f) {
+         const v = row ? row[f.name] : '';
+    %>
+      <label><%= f.label %><%= f.required ? ' *' : '' %>
+      <% if (f.type === 'select') { %>
+        <select name="<%= f.name %>" <%= f.required ? 'required' : '' %>>
+          <option value="">-- pilih --</option>
+          <% (opsi[f.name] || []).forEach(function (o) { %>
+            <option value="<%= o.value %>" <%= String(o.value) === String(v) ? 'selected' : '' %>><%= o.label %></option>
+          <% }) %>
+        </select>
+      <% } else if (f.type === 'date') { %>
+        <input type="date" name="<%= f.name %>" value="<%= row ? fmt.tglInput(v) : '' %>" <%= f.required ? 'required' : '' %>>
+      <% } else if (f.type === 'time') { %>
+        <input type="time" name="<%= f.name %>" value="<%= String(v || '').slice(0, 5) %>" <%= f.required ? 'required' : '' %>>
+      <% } else if (f.type === 'number') { %>
+        <input type="number" min="0" name="<%= f.name %>" value="<%= v === null || v === undefined ? '' : v %>" <%= f.required ? 'required' : '' %>>
+      <% } else { %>
+        <input name="<%= f.name %>" value="<%= v || '' %>" <%= f.max ? 'maxlength=' + f.max : '' %> <%= f.required ? 'required' : '' %>>
+      <% } %>
+      </label>
+    <% }) %>
+    <% if (!row && ent.akun) { %>
+      <p class="muted">Akun login dibuat otomatis: <code><%= ent.akun %>[ID]</code> dengan password <code><%= ent.akun %>123</code>.</p>
+    <% } %>
+    <button class="btn" type="submit">Simpan</button>
+  </form>
+</section>
+<%- include('../partials/foot') %>

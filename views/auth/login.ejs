@@ -1,0 +1,23 @@
+<%- include('../partials/head', { title: 'Masuk ' + namaPeran }) %>
+<section class="auth">
+  <div class="card">
+    <h1>Masuk sebagai <%= namaPeran %></h1>
+    <p class="muted">Masukkan akun <%= namaPeran.toLowerCase() %> Anda.</p>
+    <form method="post" action="/login/<%= role %>" class="form">
+      <label>Username<input name="username" required autofocus autocomplete="username"></label>
+      <label>Password<input name="password" type="password" required autocomplete="current-password"></label>
+      <button class="btn" type="submit">Masuk</button>
+    </form>
+    <% if (role === 'pasien') { %><p class="muted">Belum punya akun? <a href="/register">Daftar sebagai pasien</a></p><% } %>
+    <p class="muted">Bukan <%= namaPeran.toLowerCase() %>? <a href="/">Pilih peran lain</a></p>
+  </div>
+  <div class="card demo">
+    <h3>Akun demo</h3>
+    <table>
+      <% if (role === 'admin') { %><tr><td>Admin</td><td><code>admin</code> / <code>admin123</code></td></tr><% } %>
+      <% if (role === 'dokter') { %><tr><td>Dokter</td><td><code>dokter1</code> ... <code>dokter6</code> / <code>dokter123</code></td></tr><% } %>
+      <% if (role === 'pasien') { %><tr><td>Pasien</td><td><code>pasien1</code> ... <code>pasien11</code> / <code>pasien123</code></td></tr><% } %>
+    </table>
+  </div>
+</section>
+<%- include('../partials/foot') %>

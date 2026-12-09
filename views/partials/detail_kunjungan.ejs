@@ -1,0 +1,65 @@
+<% const k = d.kunjungan; %>
+<section class="card">
+  <div class="card-head">
+    <h2>Kunjungan #<%= k.id_kunjungan %></h2>
+    <span class="badge <%= fmt.statusClass(k.status_kunjungan) %>"><%= fmt.statusLabel(k.status_kunjungan) %></span>
+  </div>
+  <dl class="info">
+    <div><dt>Tanggal</dt><dd><%= fmt.tgl(k.tgl_kunjungan) %></dd></div>
+    <div><dt>No. Antrian</dt><dd><%= k.no_antrian || '-' %></dd></div>
+    <div><dt>Pasien</dt><dd><%= d.pasien ? d.pasien.nama_pasien : '-' %></dd></div>
+    <div><dt>Dokter</dt><dd><%= d.dokter ? d.dokter.nama_dokter : '-' %></dd></div>
+    <div><dt>Poli</dt><dd><%= d.poli ? d.poli.nama_poli : '-' %></dd></div>
+    <div><dt>Lokasi</dt><dd><%= d.poli ? d.poli.lokasi_ruang : '-' %></dd></div>
+    <div class="full"><dt>Keluhan</dt><dd><%= k.keluhan %></dd></div>
+  </dl>
+</section>
+
+<% if (d.diagnosa.length) { %>
+<section class="card">
+  <h3>Diagnosa</h3>
+  <table>
+    <thead><tr><th>Penyakit</th><th>Jenis</th><th>Tindakan</th></tr></thead>
+    <tbody>
+    <% d.diagnosa.forEach(function (x) { %>
+      <tr><td><%= x.nama_penyakit %></td><td><%= x.jenis_penyakit %></td><td><%= x.tindakan || '-' %></td></tr>
+    <% }) %>
+    </tbody>
+  </table>
+</section>
+<% } %>
+
+<% if (d.obat.length) { %>
+<section class="card">
+  <div class="card-head">
+    <h3>Resep Obat</h3>
+    <% if (d.resep) { %><span class="badge <%= fmt.statusClass(d.resep.status_resep) %>"><%= fmt.statusLabel(d.resep.status_resep) %></span><% } %>
+  </div>
+  <table>
+    <thead><tr><th>Obat</th><th class="num">Harga</th><th class="num">Jumlah</th><th>Aturan Pakai</th><th class="num">Subtotal</th></tr></thead>
+    <tbody>
+    <% d.obat.forEach(function (o) { %>
+      <tr><td><%= o.nama_obat %></td><td class="num"><%= fmt.rupiah(o.harga_jual) %></td><td class="num"><%= o.jumlah %></td>
+          <td><%= o.aturan_pakai %></td><td class="num"><%= fmt.rupiah(o.subtotal) %></td></tr>
+    <% }) %>
+    </tbody>
+  </table>
+</section>
+<% } %>
+
+<% if (d.pembayaran) { const p = d.pembayaran; %>
+<section class="card">
+  <div class="card-head">
+    <h3>Tagihan</h3>
+    <span class="badge <%= fmt.statusClass(p.status_bayar) %>"><%= fmt.statusLabel(p.status_bayar) %></span>
+  </div>
+  <table class="total">
+    <tr><td>Biaya jasa dokter</td><td class="num"><%= fmt.rupiah(p.biaya_jasa) %></td></tr>
+    <tr><td>Biaya obat</td><td class="num"><%= fmt.rupiah(p.biaya_obat) %></td></tr>
+    <tr class="grand"><td>Total bayar</td><td class="num"><%= fmt.rupiah((p.biaya_jasa || 0) + (p.biaya_obat || 0)) %></td></tr>
+    <% if (p.status_bayar === 'lunas') { %>
+    <tr><td>Dibayar pada</td><td class="num"><%= p.tgl_bayar ? fmt.tglJam(p.tgl_bayar) : '-' %> (<%= p.metode_bayar || '-' %>)</td></tr>
+    <% } %>
+  </table>
+</section>
+<% } %>

@@ -1,0 +1,26 @@
+<%- include('../partials/head', { title: 'Buat Kunjungan' }) %>
+<div class="page-head"><h1>Buat Kunjungan</h1></div>
+<section class="card">
+  <form method="post" action="/pasien/buat" class="form" id="form-kunjungan">
+    <label>1. Pilih poli
+      <select id="sel-poli" required>
+        <option value="">-- pilih poli --</option>
+        <% poli.forEach(function (p) { %>
+          <option value="<%= p.id_poli %>"><%= p.nama_poli %> (tarif jasa <%= fmt.rupiah(p.tarif_jasa) %>)</option>
+        <% }) %>
+      </select>
+    </label>
+    <label>2. Pilih dokter
+      <select id="sel-dokter" name="id_dokter" required disabled><option value="">-- pilih poli dulu --</option></select>
+    </label>
+    <div>
+      <div class="lbl">3. Pilih jadwal</div>
+      <div id="jadwal-list" class="jadwal"><p class="muted">Pilih dokter untuk melihat jadwal.</p></div>
+    </div>
+    <label>4. Keluhan
+      <textarea name="keluhan" maxlength="100" rows="3" required placeholder="Ceritakan keluhan Anda (maks. 100 karakter)"></textarea>
+    </label>
+    <button class="btn" type="submit">Kirim Tiket Kunjungan</button>
+  </form>
+</section>
+<%- include('../partials/foot') %>

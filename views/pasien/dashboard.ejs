@@ -1,0 +1,29 @@
+<%- include('../partials/head', { title: 'Kunjungan Saya' }) %>
+<div class="page-head">
+  <h1>Kunjungan Saya</h1>
+  <a class="btn" href="/pasien/buat">+ Buat Kunjungan</a>
+</div>
+<section class="card">
+  <% if (!daftar.length) { %>
+    <p class="muted">Belum ada kunjungan. Klik <b>Buat Kunjungan</b> untuk memilih poli, dokter, dan jadwal.</p>
+  <% } else { %>
+  <div class="scroll"><table>
+    <thead><tr><th>Tanggal</th><th>Antrian</th><th>Dokter</th><th>Poli</th><th>Keluhan</th><th>Status</th><th>Tagihan</th><th></th></tr></thead>
+    <tbody>
+    <% daftar.forEach(function (k) { %>
+      <tr>
+        <td><%= fmt.tgl(k.tgl_kunjungan) %></td>
+        <td><%= k.no_antrian || '-' %></td>
+        <td><%= k.dokter ? k.dokter.nama_dokter : '-' %></td>
+        <td><%= k.poli ? k.poli.nama_poli : '-' %></td>
+        <td><%= k.keluhan %></td>
+        <td><span class="badge <%= fmt.statusClass(k.status_kunjungan) %>"><%= fmt.statusLabel(k.status_kunjungan) %></span></td>
+        <td><% if (k.pembayaran) { %><span class="badge <%= fmt.statusClass(k.pembayaran.status_bayar) %>"><%= fmt.statusLabel(k.pembayaran.status_bayar) %></span><% } else { %>-<% } %></td>
+        <td><a class="btn small" href="/pasien/kunjungan/<%= k.id_kunjungan %>">Detail</a></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+  <% } %>
+</section>
+<%- include('../partials/foot') %>

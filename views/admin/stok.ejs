@@ -1,0 +1,17 @@
+<%- include('../partials/head', { title: 'Stok Obat' }) %>
+<div class="page-head"><h1>Stok Obat</h1><a class="btn" href="/admin/pengadaan">+ Pengadaan</a></div>
+<section class="card">
+  <div class="scroll"><table>
+    <thead><tr><th>Obat</th><th>Kategori</th><th class="num">Harga jual</th><th class="num">Stok</th><th>Keterangan</th></tr></thead>
+    <tbody>
+    <% stok.forEach(function (s) { %>
+      <tr>
+        <td><%= s.nama_obat %></td><td><%= s.kategori_obat %></td><td class="num"><%= fmt.rupiah(s.harga_jual) %></td>
+        <td class="num"><b class="<%= s.stok <= 50 ? 'low' : '' %>"><%= s.stok %></b></td>
+        <td><% if (s.stok <= 0) { %><span class="badge danger">Habis</span><% } else if (s.stok <= 50) { %><span class="badge warn">Menipis</span><% } else { %><span class="badge ok">Aman</span><% } %></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+</section>
+<%- include('../partials/foot') %>

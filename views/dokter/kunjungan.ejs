@@ -1,0 +1,72 @@
+<%- include('../partials/head', { title: 'Pemeriksaan' }) %>
+<div class="page-head"><h1>Pemeriksaan Pasien</h1><a class="btn ghost" href="/dokter">&larr; Kembali</a></div>
+<%- include('../partials/detail_kunjungan', { d: d }) %>
+
+<% const st = d.kunjungan.status_kunjungan; %>
+
+<% if (st === 'menunggu') { %>
+<section class="card">
+  <p>Pasien sudah mengantri. Mulai pemeriksaan untuk mengisi diagnosa dan resep.</p>
+  <form method="post" action="/dokter/kunjungan/<%= d.kunjungan.id_kunjungan %>/mulai">
+    <button class="btn" type="submit">Mulai Periksa</button>
+  </form>
+</section>
+
+<% } else if (st === 'diperiksa') { %>
+<form method="post" action="/dokter/kunjungan/<%= d.kunjungan.id_kunjungan %>/periksa" class="card" id="form-periksa">
+  <h3>Diagnosa</h3>
+  <div id="dx-rows" data-min="1"></div>
+  <button type="button" class="btn small ghost" data-add="tpl-dx" data-target="dx-rows">+ Tambah diagnosa</button>
+
+  <h3>Resep Obat <small class="muted">(boleh dikosongkan)</small></h3>
+  <div id="rx-rows"></div>
+  <button type="button" class="btn small ghost" data-add="tpl-rx" data-target="rx-rows">+ Tambah obat</button>
+
+  <h3>Biaya</h3>
+  <div class="form inline">
+    <label>Biaya jasa dokter (Rp)
+      <input type="number" name="biaya_jasa" id="biaya-jasa" min="0" value="<%= tarif %>">
+    </label>
+    <div class="est">Biaya obat: <b id="est-obat">Rp 0</b><br>Total tagihan: <b id="est-total">Rp 0</b></div>
+  </div>
+  <button class="btn" type="submit">Simpan dan Kirim Tagihan ke Pasien</button>
+</form>
+
+<template id="tpl-dx">
+  <div class="row-item">
+    <select name="penyakit[]" required>
+      <option value="">-- pilih penyakit --</option>
+      <% penyakit.forEach(function (p) { %><option value="<%= p.id_penyakit %>"><%= p.nama_penyakit %> (<%= p.jenis_penyakit %>)</option><% }) %>
+    </select>
+    <input name="tindakan[]" maxlength="100" placeholder="Tindakan">
+    <button type="button" class="btn small danger" data-remove>&times;</button>
+  </div>
+</template>
+<template id="tpl-rx">
+  <div class="row-item">
+    <select name="obat[]" class="obat-sel">
+      <option value="" data-harga="0">-- pilih obat --</option>
+      <% obat.forEach(function (o) { %>
+        <option value="<%= o.id_obat %>" data-harga="<%= o.harga_jual %>"><%= o.nama_obat %> - <%= fmt.rupiah(o.harga_jual) %> (stok <%= o.stok %>)</option>
+      <% }) %>
+    </select>
+    <input type="number" name="jumlah[]" class="jml" min="1" value="1" placeholder="Jumlah">
+    <input name="aturan[]" maxlength="50" placeholder="Aturan pakai, mis. 3x sehari 1 tablet">
+    <button type="button" class="btn small danger" data-remove>&times;</button>
+  </div>
+</template>
+
+<% } else if (st === 'menunggu_bayar') { %>
+<section class="card">
+  <% if (d.pembayaran && d.pembayaran.status_bayar === 'lunas') { %>
+    <div class="alert ok">Pasien sudah membayar. Kunjungan dapat diselesaikan.</div>
+    <form method="post" action="/dokter/kunjungan/<%= d.kunjungan.id_kunjungan %>/selesai">
+      <button class="btn" type="submit">Selesaikan Kunjungan</button>
+    </form>
+  <% } else { %>
+    <div class="alert info">Menunggu pasien membayar tagihan. Tombol selesai aktif setelah status lunas.</div>
+    <button class="btn" disabled>Selesaikan Kunjungan</button>
+  <% } %>
+</section>
+<% } %>
+<%- include('../partials/foot') %>

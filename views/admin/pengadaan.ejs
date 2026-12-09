@@ -1,0 +1,45 @@
+<%- include('../partials/head', { title: 'Pengadaan Obat' }) %>
+<div class="page-head"><h1>Pengadaan Obat</h1></div>
+<form method="post" action="/admin/pengadaan" class="card" id="form-pengadaan">
+  <p class="muted">Setelah disimpan, pesanan dianggap langsung diterima pemasok dan stok obat otomatis bertambah.</p>
+  <div class="form inline">
+    <label>Pemasok (hanya yang kontraknya aktif)
+      <select name="id_pemasok" required>
+        <option value="">-- pilih pemasok --</option>
+        <% pemasok.forEach(function (p) { %><option value="<%= p.id_pemasok %>"><%= p.nama_pemasok %></option><% }) %>
+      </select>
+    </label>
+  </div>
+  <h3>Obat yang dipesan</h3>
+  <div id="pg-rows"></div>
+  <button type="button" class="btn small ghost" data-add="tpl-pg" data-target="pg-rows">+ Tambah obat</button>
+  <div class="est">Total pesanan: <b id="est-pg">Rp 0</b></div>
+  <button class="btn" type="submit">Simpan Pengadaan</button>
+</form>
+<template id="tpl-pg">
+  <div class="row-item">
+    <select name="obat[]" required>
+      <option value="">-- pilih obat --</option>
+      <% obat.forEach(function (o) { %><option value="<%= o.id_obat %>"><%= o.nama_obat %></option><% }) %>
+    </select>
+    <input type="number" name="jumlah[]" class="pg-jml" min="1" placeholder="Jumlah" required>
+    <input type="number" name="harga[]" class="pg-harga" min="0" placeholder="Harga satuan (Rp)" required>
+    <button type="button" class="btn small danger" data-remove>&times;</button>
+  </div>
+</template>
+
+<section class="card">
+  <h3>Riwayat pengadaan</h3>
+  <% if (!riwayat.length) { %><p class="muted">Belum ada pengadaan.</p><% } else { %>
+  <div class="scroll"><table>
+    <thead><tr><th>#</th><th>Tanggal</th><th>Pemasok</th><th class="num">Jenis obat</th><th class="num">Total</th></tr></thead>
+    <tbody>
+    <% riwayat.forEach(function (p) { %>
+      <tr><td><%= p.id_pengadaan %></td><td><%= fmt.tgl(p.tgl_pengadaan) %></td><td><%= p.pemasok ? p.pemasok.nama_pemasok : '-' %></td>
+          <td class="num"><%= p.jenis_obat %></td><td class="num"><%= fmt.rupiah(p.total) %></td></tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+  <% } %>
+</section>
+<%- include('../partials/foot') %>

@@ -1,0 +1,74 @@
+<%- include('../partials/head', { title: 'Dashboard Admin' }) %>
+<div class="page-head"><h1>Dashboard</h1></div>
+
+<% const r = data.ringkasan; %>
+<div class="cards">
+  <div class="stat"><span>Total pasien</span><b><%= r.totalPasien %></b></div>
+  <div class="stat"><span>Dokter</span><b><%= r.totalDokter %></b></div>
+  <div class="stat"><span>Kunjungan hari ini</span><b><%= r.kunjunganHariIni %></b></div>
+  <div class="stat warn"><span>Menunggu pembayaran</span><b><%= r.menungguBayar %></b></div>
+  <div class="stat ok"><span>Pendapatan (lunas)</span><b><%= fmt.rupiah(r.pendapatan) %></b></div>
+</div>
+
+<div class="grid2">
+  <section class="card">
+    <h3>Kunjungan per status</h3>
+    <% const maxS = Math.max.apply(null, data.status.map(function (s) { return s.count; }).concat([1])); %>
+    <% data.status.forEach(function (s) { %>
+      <div class="bar"><span class="lbl"><%= fmt.statusLabel(s._id) %></span><div class="track"><i style="width:<%= Math.round(s.count / maxS * 100) %>%"></i></div><b><%= s.count %></b></div>
+    <% }) %>
+  </section>
+  <section class="card">
+    <h3>Kunjungan per poli</h3>
+    <% const maxP = Math.max.apply(null, data.poli.map(function (s) { return s.kunjungan; }).concat([1])); %>
+    <% data.poli.forEach(function (s) { %>
+      <div class="bar"><span class="lbl"><%= s.nama_poli %></span><div class="track"><i style="width:<%= Math.round(s.kunjungan / maxP * 100) %>%"></i></div><b><%= s.kunjungan %></b></div>
+    <% }) %>
+  </section>
+  <section class="card">
+    <h3>Pendapatan per metode bayar</h3>
+    <table>
+      <thead><tr><th>Metode</th><th class="num">Transaksi</th><th class="num">Total</th></tr></thead>
+      <tbody>
+      <% data.metode.forEach(function (m) { %>
+        <tr><td><%= m._id || '-' %></td><td class="num"><%= m.transaksi %></td><td class="num"><%= fmt.rupiah(m.total) %></td></tr>
+      <% }) %>
+      </tbody>
+    </table>
+  </section>
+  <section class="card">
+    <h3>Pendapatan 7 hari terakhir</h3>
+    <% if (!data.hari.length) { %><p class="muted">Belum ada pembayaran yang tercatat dengan tanggal.</p><% } else { %>
+    <table>
+      <thead><tr><th>Tanggal</th><th class="num">Transaksi</th><th class="num">Total</th></tr></thead>
+      <tbody>
+      <% data.hari.forEach(function (h) { %>
+        <tr><td><%= h._id %></td><td class="num"><%= h.transaksi %></td><td class="num"><%= fmt.rupiah(h.total) %></td></tr>
+      <% }) %>
+      </tbody>
+    </table>
+    <% } %>
+  </section>
+  <section class="card">
+    <h3>5 obat paling banyak diresepkan</h3>
+    <table>
+      <thead><tr><th>Obat</th><th class="num">Jumlah</th></tr></thead>
+      <tbody>
+      <% data.terlaris.forEach(function (o) { %><tr><td><%= o.nama_obat %></td><td class="num"><%= o.terjual %></td></tr><% }) %>
+      </tbody>
+    </table>
+  </section>
+  <section class="card">
+    <h3>Stok menipis (50 atau kurang)</h3>
+    <% if (!data.menipis.length) { %><p class="muted">Semua stok aman.</p><% } else { %>
+    <table>
+      <thead><tr><th>Obat</th><th class="num">Stok</th></tr></thead>
+      <tbody>
+      <% data.menipis.forEach(function (o) { %><tr><td><%= o.nama_obat %></td><td class="num"><b class="low"><%= o.stok %></b></td></tr><% }) %>
+      </tbody>
+    </table>
+    <p><a href="/admin/pengadaan">Isi stok lewat pengadaan &rarr;</a></p>
+    <% } %>
+  </section>
+</div>
+<%- include('../partials/foot') %>

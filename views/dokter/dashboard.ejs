@@ -1,0 +1,52 @@
+<%- include('../partials/head', { title: 'Antrian dan Jadwal' }) %>
+<div class="page-head"><h1>Antrian dan Jadwal</h1></div>
+
+<section class="card">
+  <h3>Kunjungan yang perlu ditangani</h3>
+  <% if (!antrian.length) { %><p class="muted">Tidak ada antrian saat ini.</p><% } else { %>
+  <div class="scroll"><table>
+    <thead><tr><th>Tanggal</th><th>Antrian</th><th>Pasien</th><th>Keluhan</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    <% antrian.forEach(function (k) { %>
+      <tr>
+        <td><%= fmt.tgl(k.tgl_kunjungan) %></td><td><%= k.no_antrian || '-' %></td>
+        <td><%= k.pasien ? k.pasien.nama_pasien : '-' %></td><td><%= k.keluhan %></td>
+        <td><span class="badge <%= fmt.statusClass(k.status_kunjungan) %>"><%= fmt.statusLabel(k.status_kunjungan) %></span></td>
+        <td><a class="btn small" href="/dokter/kunjungan/<%= k.id_kunjungan %>">Buka</a></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+  <% } %>
+</section>
+
+<section class="card">
+  <h3>Jadwal praktik mendatang</h3>
+  <% if (!jadwal.length) { %><p class="muted">Belum ada jadwal mendatang.</p><% } else { %>
+  <table>
+    <thead><tr><th>Tanggal</th><th>Jam</th><th class="num">Terisi</th><th class="num">Kuota</th></tr></thead>
+    <tbody>
+    <% jadwal.forEach(function (j) { %>
+      <tr><td><%= fmt.tgl(j.tgl_praktik) %></td><td><%= String(j.jam_mulai).slice(0, 5) %> - <%= String(j.jam_selesai).slice(0, 5) %></td>
+          <td class="num"><%= j.terpakai %></td><td class="num"><%= j.kuota %></td></tr>
+    <% }) %>
+    </tbody>
+  </table>
+  <% } %>
+</section>
+
+<% if (riwayat.length) { %>
+<section class="card">
+  <h3>Riwayat selesai (terbaru)</h3>
+  <table>
+    <thead><tr><th>Tanggal</th><th>Pasien</th><th>Keluhan</th><th></th></tr></thead>
+    <tbody>
+    <% riwayat.forEach(function (k) { %>
+      <tr><td><%= fmt.tgl(k.tgl_kunjungan) %></td><td><%= k.pasien ? k.pasien.nama_pasien : '-' %></td><td><%= k.keluhan %></td>
+          <td><a class="btn small ghost" href="/dokter/kunjungan/<%= k.id_kunjungan %>">Lihat</a></td></tr>
+    <% }) %>
+    </tbody>
+  </table>
+</section>
+<% } %>
+<%- include('../partials/foot') %>

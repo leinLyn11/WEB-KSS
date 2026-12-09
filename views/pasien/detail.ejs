@@ -1,0 +1,29 @@
+<%- include('../partials/head', { title: 'Detail Kunjungan' }) %>
+<div class="page-head"><h1>Detail Kunjungan</h1><a class="btn ghost" href="/pasien">&larr; Kembali</a></div>
+<%- include('../partials/detail_kunjungan', { d: d }) %>
+
+<% if (d.kunjungan.status_kunjungan === 'menunggu') { %>
+  <div class="alert info">Tiket Anda sudah diterima. Silakan datang pada tanggal kunjungan dan tunggu dipanggil dokter.</div>
+<% } else if (d.kunjungan.status_kunjungan === 'diperiksa') { %>
+  <div class="alert info">Anda sedang diperiksa oleh dokter. Tagihan akan muncul setelah pemeriksaan selesai.</div>
+<% } %>
+
+<% if (d.pembayaran && d.pembayaran.status_bayar === 'belum') { %>
+<section class="card pay">
+  <h3>Pembayaran</h3>
+  <form method="post" action="/pasien/kunjungan/<%= d.kunjungan.id_kunjungan %>/bayar" class="form inline">
+    <label>Metode pembayaran
+      <select name="metode" required>
+        <option value="">-- pilih metode --</option>
+        <% metode.forEach(function (m) { %><option value="<%= m %>"><%= m.toUpperCase() %></option><% }) %>
+      </select>
+    </label>
+    <button class="btn" type="submit">Bayar <%= fmt.rupiah((d.pembayaran.biaya_jasa || 0) + (d.pembayaran.biaya_obat || 0)) %></button>
+  </form>
+</section>
+<% } else if (d.pembayaran && d.kunjungan.status_kunjungan === 'menunggu_bayar') { %>
+  <div class="alert ok">Pembayaran diterima. Dokter akan menyelesaikan kunjungan Anda.</div>
+<% } else if (d.kunjungan.status_kunjungan === 'selesai') { %>
+  <div class="alert ok">Kunjungan selesai. Semoga lekas sehat!</div>
+<% } %>
+<%- include('../partials/foot') %>

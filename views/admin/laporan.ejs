@@ -1,0 +1,39 @@
+<%- include('../partials/head', { title: 'Laporan' }) %>
+<div class="page-head"><h1>Laporan</h1></div>
+<div class="grid2">
+  <section class="card">
+    <h3>Pendapatan per hari (30 terakhir)</h3>
+    <% if (!data.hari.length) { %><p class="muted">Belum ada data.</p><% } else { %>
+    <table><thead><tr><th>Tanggal</th><th class="num">Transaksi</th><th class="num">Total</th></tr></thead><tbody>
+      <% data.hari.forEach(function (h) { %><tr><td><%= h._id %></td><td class="num"><%= h.transaksi %></td><td class="num"><%= fmt.rupiah(h.total) %></td></tr><% }) %>
+    </tbody></table>
+    <% } %>
+  </section>
+  <section class="card">
+    <h3>Kunjungan per dokter</h3>
+    <table><thead><tr><th>Dokter</th><th class="num">Kunjungan</th></tr></thead><tbody>
+      <% data.dokter.forEach(function (d) { %><tr><td><%= d.nama_dokter %></td><td class="num"><%= d.kunjungan %></td></tr><% }) %>
+    </tbody></table>
+  </section>
+  <section class="card">
+    <h3>Kunjungan per poli</h3>
+    <table><thead><tr><th>Poli</th><th class="num">Kunjungan</th></tr></thead><tbody>
+      <% data.poli.forEach(function (p) { %><tr><td><%= p.nama_poli %></td><td class="num"><%= p.kunjungan %></td></tr><% }) %>
+    </tbody></table>
+  </section>
+  <section class="card">
+    <h3>Pengeluaran per pemasok</h3>
+    <% if (!data.pemasok.length) { %><p class="muted">Belum ada pengadaan.</p><% } else { %>
+    <table><thead><tr><th>Pemasok</th><th class="num">Pengadaan</th><th class="num">Total</th></tr></thead><tbody>
+      <% data.pemasok.forEach(function (p) { %><tr><td><%= p.nama_pemasok %></td><td class="num"><%= p.jumlah_pengadaan %></td><td class="num"><%= fmt.rupiah(p.total) %></td></tr><% }) %>
+    </tbody></table>
+    <% } %>
+  </section>
+  <section class="card">
+    <h3>10 obat paling banyak diresepkan</h3>
+    <table><thead><tr><th>Obat</th><th class="num">Jumlah</th></tr></thead><tbody>
+      <% data.terlaris.forEach(function (o) { %><tr><td><%= o.nama_obat %></td><td class="num"><%= o.terjual %></td></tr><% }) %>
+    </tbody></table>
+  </section>
+</div>
+<%- include('../partials/foot') %>

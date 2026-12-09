@@ -1,0 +1,18 @@
+<%- include('../partials/head', { title: 'Daftar' }) %>
+<section class="auth">
+  <div class="card">
+    <h1>Daftar Pasien</h1>
+    <p class="muted">Untuk membuat kunjungan, Anda harus terdaftar sebagai pasien.</p>
+    <form method="post" action="/register" class="form">
+      <label>Nama lengkap<input name="nama_pasien" maxlength="50" required></label>
+      <label>Tanggal lahir<input name="tgl_lahir" type="date" required></label>
+      <label>Alamat<input name="alamat" maxlength="100"></label>
+      <label>Username<input name="username" minlength="4" maxlength="20" required autocomplete="username"></label>
+      <label>Password<input name="password" type="password" minlength="6" required autocomplete="new-password"></label>
+      <label>Ulangi password<input name="konfirmasi" type="password" minlength="6" required autocomplete="new-password"></label>
+      <button class="btn" type="submit">Daftar</button>
+    </form>
+    <p class="muted">Sudah punya akun? <a href="/login/pasien">Masuk</a></p>
+  </div>
+</section>
+<%- include('../partials/foot') %>

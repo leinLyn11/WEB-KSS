@@ -1,0 +1,41 @@
+<%- include('../partials/head', { title: 'Data ' + ent.title }) %>
+<div class="page-head">
+  <h1>Data Master: <%= ent.title %></h1>
+  <a class="btn" href="/admin/master/<%= key %>/baru">+ Tambah <%= ent.title %></a>
+</div>
+<div class="filters">
+  <% ['pasien', 'dokter', 'poli', 'jadwal', 'penyakit', 'obat', 'pemasok'].forEach(function (k) { %>
+    <a class="chip <%= k === key ? 'on' : '' %>" href="/admin/master/<%= k %>"><%= { pasien: 'Pasien', dokter: 'Dokter', poli: 'Poli', jadwal: 'Jadwal', penyakit: 'Penyakit', obat: 'Obat', pemasok: 'Pemasok' }[k] %></a>
+  <% }) %>
+</div>
+<section class="card">
+  <div class="scroll"><table>
+    <thead><tr><th>ID</th>
+      <% ent.fields.forEach(function (f) { %><th><%= f.label %></th><% }) %>
+      <th></th></tr></thead>
+    <tbody>
+    <% rows.forEach(function (row) { %>
+      <tr>
+        <td><%= row[ent.id] %></td>
+        <% ent.fields.forEach(function (f) {
+             let v = row[f.name];
+             if (f.type === 'date') v = fmt.tgl(v);
+             else if (f.type === 'time') v = String(v || '').slice(0, 5);
+             else if (f.type === 'select') { const o = (opsi[f.name] || []).find(function (x) { return x.value === v; }); v = o ? o.label : v; }
+             else if (f.type === 'number' && /Rp/.test(f.label)) v = fmt.rupiah(v);
+        %>
+          <td><%= v === null || v === undefined || v === '' ? '-' : v %></td>
+        <% }) %>
+        <td class="act">
+          <a class="btn small ghost" href="/admin/master/<%= key %>/<%= row[ent.id] %>/edit">Ubah</a>
+          <form method="post" action="/admin/master/<%= key %>/<%= row[ent.id] %>/hapus" onsubmit="return confirm('Hapus data ini?')">
+            <button class="btn small danger" type="submit">Hapus</button>
+          </form>
+        </td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+  <p class="muted"><%= rows.length %> data</p>
+</section>
+<%- include('../partials/foot') %>
