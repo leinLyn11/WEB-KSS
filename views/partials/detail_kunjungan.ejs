@@ -44,6 +44,9 @@
     <% }) %>
     </tbody>
   </table>
+  <% if (d.hargaBerubah) { %>
+  <p class="muted">Catatan: harga obat di tabel ini adalah harga saat ini. Harga obat berubah setelah pemeriksaan, sehingga biaya obat pada tagihan di bawah memakai harga saat pemeriksaan.</p>
+  <% } %>
 </section>
 <% } %>
 

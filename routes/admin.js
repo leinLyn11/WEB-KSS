@@ -112,6 +112,19 @@ function bacaForm(ent, body) {
   return doc;
 }
 
+// kolom penghubung akun -> data induknya
+const KOLOM_AKUN = { pasien: 'id_pasien', dokter: 'id_dokter', pemasok: 'id_pemasok' };
+
+// field bertanda unik (mis. No. SIP) dicek di sini agar pesannya ramah, bukan error duplikat dari MongoDB
+async function cekUnik(db, ent, doc, kecuali) {
+  for (const f of ent.fields) {
+    if (!f.unik || doc[f.name] === '' || doc[f.name] == null) continue;
+    const filter = { [f.name]: doc[f.name] };
+    if (kecuali != null) filter[ent.id] = { $ne: kecuali };
+    if (await db.collection(ent.col).findOne(filter)) throw new UserError(`${f.label} sudah dipakai.`);
+  }
+}
+
 router.get('/master/:entity', entitas, wrap(async (req, res) => {
   const db = getDb(), ent = req.ent;
   const rows = await db.collection(ent.col).find().sort(ent.sort || { [ent.id]: 1 }).toArray();
@@ -127,15 +140,17 @@ router.post('/master/:entity', entitas, wrap(async (req, res) => {
   const db = getDb(), ent = req.ent;
   await aksi(req, res, `/admin/master/${req.key}/baru`, async () => {
     const doc = bacaForm(ent, req.body);
+    await cekUnik(db, ent, doc, null);
     const id = await nextId(db, ent.col, ent.id);
     await db.collection(ent.col).insertOne({ [ent.id]: id, ...(ent.defaults || {}), ...doc });
     let info = '';
-    if (ent.akun) {                       // dokter/pasien baru otomatis mendapat akun login
+    if (ent.akun) {                       // dokter/pasien/pemasok baru otomatis mendapat akun login
       const username = ent.akun + id, pw = ent.akun + '123';
-      if (!(await db.collection('pengguna').findOne({ username }))) {
-        await db.collection('pengguna').insertOne({
-          id_pengguna: await nextId(db, 'pengguna', 'id_pengguna'), username, password_hash: password.hash(pw), role: ent.akun,
-          id_pasien: ent.akun === 'pasien' ? id : null, id_dokter: ent.akun === 'dokter' ? id : null
+      if (!(await db.collection('akun').findOne({ username }))) {
+        await db.collection('akun').insertOne({
+          id_akun: await nextId(db, 'akun', 'id_akun'), username, password_hash: password.hash(pw), role: ent.akun,
+          id_pasien: ent.akun === 'pasien' ? id : null, id_dokter: ent.akun === 'dokter' ? id : null,
+          id_klinik: null, id_pemasok: ent.akun === 'pemasok' ? id : null
         });
         info = ` Akun login: ${username} / ${pw}`;
       }
@@ -159,6 +174,17 @@ router.post('/master/:entity/:id', entitas, wrap(async (req, res) => {
   const db = getDb(), ent = req.ent;
   await aksi(req, res, `/admin/master/${req.key}/${req.params.id}/edit`, async () => {
     const doc = bacaForm(ent, req.body);
+    await cekUnik(db, ent, doc, Number(req.params.id));
+    if (req.key === 'jadwal') {           // jadwal yang sudah dipakai kunjungan tidak boleh berubah dokter/tanggalnya
+      const lama = await db.collection('jadwal_praktik').findOne({ id_jadwal: Number(req.params.id) });
+      const terpakai = lama ? await db.collection('kunjungan').countDocuments({ id_jadwal: lama.id_jadwal }) : 0;
+      if (terpakai > 0) {
+        if (lama.id_dokter !== doc.id_dokter || lama.tgl_praktik.getTime() !== doc.tgl_praktik.getTime()) {
+          throw new UserError('Dokter dan tanggal tidak bisa diubah karena sudah ada kunjungan pada jadwal ini.');
+        }
+        if (doc.kuota < terpakai) throw new UserError(`Kuota tidak boleh kurang dari jumlah kunjungan (${terpakai}).`);
+      }
+    }
     await db.collection(ent.col).updateOne({ [ent.id]: Number(req.params.id) }, { $set: doc });
     flash(req, 'ok', `${ent.title} berhasil diubah.`);
     res.redirect('/admin/master/' + req.key);
@@ -174,7 +200,7 @@ router.post('/master/:entity/:id/hapus', entitas, wrap(async (req, res) => {
       }
     }
     await db.collection(ent.col).deleteOne({ [ent.id]: id });
-    if (ent.akun) await db.collection('pengguna').deleteMany({ [ent.akun === 'pasien' ? 'id_pasien' : 'id_dokter']: id });
+    if (ent.akun) await db.collection('akun').deleteMany({ [KOLOM_AKUN[ent.akun]]: id });
     if (req.key === 'obat') await db.collection('stok_obat').deleteMany({ id_obat: id });
     flash(req, 'ok', `${ent.title} berhasil dihapus.`);
     res.redirect('/admin/master/' + req.key);

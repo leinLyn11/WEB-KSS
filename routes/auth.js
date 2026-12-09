@@ -24,8 +24,9 @@ async function namaTampil(db, p) {
 // "guard" per peran: login satu peran mengisi slotnya sendiri di sesi yang sama
 async function masukkan(req, db, p) {
   req.session.guards = req.session.guards || {};
-  req.session.guards[p.role] = { id_pengguna: p.id_pengguna, username: p.username, role: p.role,
+  req.session.guards[p.role] = { id_akun: p.id_akun, username: p.username, role: p.role,
     id_pasien: p.id_pasien == null ? null : p.id_pasien, id_dokter: p.id_dokter == null ? null : p.id_dokter,
+    id_klinik: p.id_klinik == null ? null : p.id_klinik, id_pemasok: p.id_pemasok == null ? null : p.id_pemasok,
     nama: await namaTampil(db, p) };
   req.akun = req.session.guards[p.role];
 }
@@ -48,7 +49,7 @@ router.get('/login/:role', cekRole, (req, res) => {
 
 router.post('/login/:role', cekRole, wrap(async (req, res) => {
   const db = getDb(), role = req.params.role, kembali = '/login/' + role;
-  const p = await db.collection('pengguna').findOne({ username: String(req.body.username || '').trim() });
+  const p = await db.collection('akun').findOne({ username: String(req.body.username || '').trim() });
   if (!p || !password.verify(req.body.password || '', p.password_hash)) {
     flash(req, 'error', 'Username atau password salah.');
     return res.redirect(kembali);
@@ -78,13 +79,13 @@ router.post('/register', wrap(async (req, res) => {
     if (!/^[a-z0-9_]{4,20}$/.test(username)) throw new UserError('Username 4-20 karakter: huruf kecil, angka, atau garis bawah.');
     if ((b.password || '').length < 6) throw new UserError('Password minimal 6 karakter.');
     if (b.password !== b.konfirmasi) throw new UserError('Konfirmasi password tidak sama.');
-    if (await db.collection('pengguna').findOne({ username })) throw new UserError('Username sudah dipakai.');
+    if (await db.collection('akun').findOne({ username })) throw new UserError('Username sudah dipakai.');
 
     const idPasien = await nextId(db, 'pasien', 'id_pasien');
     await db.collection('pasien').insertOne({ id_pasien: idPasien, nama_pasien: nama, tgl_lahir: lahir, alamat: (b.alamat || '').trim().slice(0, 100) });
-    const idPengguna = await nextId(db, 'pengguna', 'id_pengguna');
-    const akun = { id_pengguna: idPengguna, username, password_hash: password.hash(b.password), role: 'pasien', id_pasien: idPasien, id_dokter: null };
-    await db.collection('pengguna').insertOne(akun);
+    const idAkun = await nextId(db, 'akun', 'id_akun');
+    const akun = { id_akun: idAkun, username, password_hash: password.hash(b.password), role: 'pasien', id_pasien: idPasien, id_dokter: null, id_klinik: null, id_pemasok: null };
+    await db.collection('akun').insertOne(akun);
     await masukkan(req, db, akun);
     flash(req, 'ok', 'Pendaftaran berhasil. Selamat datang!');
     res.redirect('/pasien');
