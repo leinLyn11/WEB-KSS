@@ -80,3 +80,6 @@ Setiap peran punya sesi login sendiri, jadi beberapa peran bisa login bersamaan 
 | Dokter | `dokter1` sampai `dokter6` | `dokter123` |
 | Pasien | `pasien1` sampai `pasien11` | `pasien123` |
 | Pemasok | `pemasok1` sampai `pemasok3` | `pemasok123` |
+
+## PDM DAN ERD
+mohon untuk mengunduh file pdm dan erd yang sudah ternomalisasi hinga 3NF yang sudah dijelaskan di laporan terlebih dahulu untuk meihatnya, dikarenakan jika di masukkan di laporan gambarnya menjadi buram
