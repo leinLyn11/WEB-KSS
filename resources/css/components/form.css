@@ -8,4 +8,7 @@
   .dx-baru { @apply grid gap-2 grid-cols-1 sm:grid-cols-2 md:col-span-full; }
   .dx-baru[hidden] { @apply hidden; }
   #pg-rows .row-item { @apply md:grid-cols-[2fr_1fr_1fr_auto]; }
+  .form-card { @apply max-w-xl mx-auto; }
+  .form-card .form { @apply max-w-none; }
+  .form-card .form .btn { @apply justify-center; }
 }
