@@ -68,9 +68,9 @@ npm run dev:js
 | Pasien | `/login/pasien` |
 | Dokter | `/login/dokter` |
 | Admin | `/login/admin` |
-| Pemasok | `/login/pemasok` (tidak ditautkan dari halaman awal) |
+| Pemasok | `/login/pemasok` |
 
-Setiap peran punya sesi login sendiri, jadi beberapa peran bisa login bersamaan di satu browser (buka tab berbeda).
+Setiap peran punya sesi login sendiri, jadi beberapa peran bisa login bersamaan di satu browser.
 
 ## Akun contoh dari seeder
 
