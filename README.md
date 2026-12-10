@@ -21,7 +21,14 @@ Aplikasi web klinik untuk pasien, dokter, admin, dan pemasok.
 ## Cara menjalankan
 
 1. Pasang Node.js (https://nodejs.org) dan MongoDB, lalu pastikan MongoDB sudah menyala.
-2. Siapkan database dengan menjalankan `database/siapkan_database.js` (ada di folder induk proyek, bukan di folder ini).
+2. Siapkan database: buka `database/seeder.js`, lalu salin seluruh isinya ke mongosh (jangan lewat `load()`).
+   Jalankan hanya pada database kosong agar data tidak dobel. Jika sudah pernah diisi, jalankan dulu perintah ini
+   (menghapus semua isi database tersebut):
+   ```
+   use klinik_sehat_sentosa
+   db.dropDatabase()
+   ```
+   Seeder mengisi 17 collection utama. Query contoh di dalamnya juga membuat `arsip_pasien` dan `kunjungan_detail`.
 3. Pasang paket:
    ```
    npm install
@@ -64,3 +71,12 @@ npm run dev:js
 | Pemasok | `/login/pemasok` (tidak ditautkan dari halaman awal) |
 
 Setiap peran punya sesi login sendiri, jadi beberapa peran bisa login bersamaan di satu browser (buka tab berbeda).
+
+## Akun contoh dari seeder
+
+| Peran | Username | Password |
+|-------|----------|----------|
+| Admin | `admin` | `admin123` |
+| Dokter | `dokter1` sampai `dokter6` | `dokter123` |
+| Pasien | `pasien1` sampai `pasien11` | `pasien123` |
+| Pemasok | `pemasok1` sampai `pemasok3` | `pemasok123` |
