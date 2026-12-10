@@ -1,0 +1,38 @@
+@layer base {
+  html { scrollbar-gutter: stable; }
+  html.smooth { scroll-behavior: smooth; }
+  h1 { @apply text-2xl font-bold text-ink mb-1; }
+  h2 { @apply text-xl font-semibold; }
+  h3 { @apply text-base font-semibold mt-4 mb-2; }
+  a { @apply text-sky-dark; }
+  label { @apply grid gap-1 text-sm font-semibold text-ink; }
+  input, select, textarea {
+    @apply w-full font-normal px-3 py-2 border border-slate-300 rounded-xl bg-white text-ink
+           focus:outline-none focus:ring-2 focus:ring-teal focus:border-teal;
+  }
+  code { @apply bg-snow border border-slate-200 px-1.5 rounded text-xs; }
+}
+
+.material-symbols-rounded { font-variation-settings: 'FILL' 1, 'wght' 500; vertical-align: middle; }
+.muted { @apply text-slate-500; }
+.page-head { @apply flex flex-wrap items-center justify-between gap-3 mb-4; }
+.scroll { @apply overflow-x-auto; }
+
+.material-symbols-rounded { display: inline-block; width: 1em; height: 1em; overflow: hidden; white-space: nowrap; }
+
+@keyframes page-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes alert-in { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
+@keyframes bar-in { from { width: 0; } }
+main[data-js~="page-anim"] { animation: page-in .3s ease-out both; }
+main[data-js~="page-anim"] .alert { animation: alert-in .4s ease-out both; }
+main[data-js~="page-anim"] .track i { animation: bar-in .9s cubic-bezier(.215, .61, .355, 1) .2s both; }
+
+.js [data-js~="reveal"],
+.js [data-js~="stagger"] > *,
+.js [data-js~="doctor-slider"] [data-track] > *,
+.js [data-hero-in],
+.js [data-hero-img] { opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  main[data-js~="page-anim"], main[data-js~="page-anim"] .alert, main[data-js~="page-anim"] .track i { animation: none; }
+}

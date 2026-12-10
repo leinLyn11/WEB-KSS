@@ -1,0 +1,8 @@
+@layer components {
+  .badge { @apply inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold whitespace-nowrap; }
+  .badge.ok { @apply bg-mint text-emerald-800; }
+  .badge.warn { @apply bg-amber-100 text-amber-800; }
+  .badge.danger { @apply bg-rose-100 text-rose-700; }
+  .badge.info { @apply bg-sky/15 text-sky-dark; }
+  b.low { @apply text-rose-600; }
+}

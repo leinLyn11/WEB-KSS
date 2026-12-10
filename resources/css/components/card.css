@@ -1,0 +1,9 @@
+@layer components {
+  .card { @apply bg-white border border-teal/30 rounded-2xl p-5 mb-4 shadow-soft; }
+  .card > h3:first-child { @apply mt-0; }
+  .card.center { @apply text-center py-12; }
+  .card-head { @apply flex items-center justify-between gap-3 mb-2; }
+  .card-head h3 { @apply m-0; }
+  .grid2 { @apply grid gap-4 md:grid-cols-2; }
+  .grid2 .card { @apply mb-0; }
+}

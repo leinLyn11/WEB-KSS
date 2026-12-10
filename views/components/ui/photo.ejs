@@ -1,0 +1,8 @@
+<% var _g = typeof gradien !== 'undefined' ? gradien : 'from-teal to-sky'; var _uk = typeof ukuranIkon !== 'undefined' ? ukuranIkon : '!text-8xl'; %>
+<% if (src) { %>
+  <img src="<%= src %>" alt="<%= alt %>" loading="lazy" class="<%= kelas %> object-cover w-full">
+<% } else { %>
+  <div class="<%= kelas %> bg-gradient-to-br <%= _g %> grid place-items-center" role="img" aria-label="<%= alt %>">
+    <span class="material-symbols-rounded text-white <%= _uk %>"><%= ikon %></span>
+  </div>
+<% } %>

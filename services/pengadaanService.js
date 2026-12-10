@@ -1,15 +1,14 @@
-// Pengadaan obat: admin submit -> dianggap langsung diterima pemasok -> stok bertambah.
 const { UserError, todayUTC } = require('../lib/helpers');
 const { nextId } = require('../lib/ids');
 
 const ID_KLINIK = 1;
+const STATUS = ['menunggu', 'selesai', 'ditolak'];
 
-async function buatPengadaan(db, { idPemasok, items }) {
+async function buatPermintaan(db, { idPemasok, items }) {
   const pemasok = await db.collection('pemasok').findOne({ id_pemasok: Number(idPemasok) });
   if (!pemasok) throw new UserError('Pilih pemasok.');
   if (pemasok.status_kontrak !== 'aktif') throw new UserError('Pemasok ini tidak aktif, pilih pemasok lain.');
 
-  // gabungkan obat yang sama agar unik per pengadaan
   const gabung = new Map();
   for (const it of items) {
     if (!it.id_obat) continue;
@@ -28,25 +27,58 @@ async function buatPengadaan(db, { idPemasok, items }) {
   }
 
   const idPengadaan = await nextId(db, 'pengadaan', 'id_pengadaan');
-  await db.collection('pengadaan').insertOne({ id_pengadaan: idPengadaan, id_klinik: ID_KLINIK, id_pemasok: pemasok.id_pemasok, tgl_pengadaan: todayUTC() });
+  await db.collection('pengadaan').insertOne({
+    id_pengadaan: idPengadaan, id_klinik: ID_KLINIK, id_pemasok: pemasok.id_pemasok,
+    tgl_pengadaan: todayUTC(), status_pengadaan: 'menunggu', tgl_terima: null
+  });
   let idDet = await nextId(db, 'detail_pengadaan', 'id_detail_pengadaan');
-  let idStok = await nextId(db, 'stok_obat', 'id_stok');
-  for (const it of gabung.values()) {
-    await db.collection('detail_pengadaan').insertOne({
-      id_detail_pengadaan: idDet++, id_pengadaan: idPengadaan, id_obat: it.id_obat, jumlah: it.jumlah, harga_satuan: it.harga_satuan
-    });
-    // langsung diterima: stok bertambah (baris stok dibuat bila belum ada)
-    const r = await db.collection('stok_obat').updateOne(
-      { id_klinik: ID_KLINIK, id_obat: it.id_obat },
-      { $inc: { stok: it.jumlah }, $setOnInsert: { id_stok: idStok } },
-      { upsert: true });
-    if (r.upsertedCount) idStok++;
-  }
+  await db.collection('detail_pengadaan').insertMany([...gabung.values()].map((it) => ({
+    id_detail_pengadaan: idDet++, id_pengadaan: idPengadaan, id_obat: it.id_obat, jumlah: it.jumlah, harga_satuan: it.harga_satuan
+  })));
   return idPengadaan;
 }
 
-async function riwayat(db) {
+async function setujui(db, idPengadaan, idPemasok) {
+  const r = await db.collection('pengadaan').updateOne(
+    { id_pengadaan: Number(idPengadaan), id_pemasok: idPemasok, status_pengadaan: 'menunggu' },
+    { $set: { status_pengadaan: 'selesai', tgl_terima: todayUTC() } });
+  if (r.matchedCount === 0) throw new UserError('Permintaan tidak dapat disetujui (sudah diproses atau tidak ditemukan).');
+
+  const details = await db.collection('detail_pengadaan').find({ id_pengadaan: Number(idPengadaan) }).toArray();
+  let idStok = await nextId(db, 'stok_obat', 'id_stok');
+  for (const d of details) {
+    const s = await db.collection('stok_obat').updateOne(
+      { id_klinik: ID_KLINIK, id_obat: d.id_obat },
+      { $inc: { stok: d.jumlah }, $setOnInsert: { id_stok: idStok } },
+      { upsert: true });
+    if (s.upsertedCount) idStok++;
+  }
+}
+
+async function tolak(db, idPengadaan, idPemasok) {
+  const r = await db.collection('pengadaan').updateOne(
+    { id_pengadaan: Number(idPengadaan), id_pemasok: idPemasok, status_pengadaan: 'menunggu' },
+    { $set: { status_pengadaan: 'ditolak' } });
+  if (r.matchedCount === 0) throw new UserError('Permintaan tidak dapat ditolak (sudah diproses atau tidak ditemukan).');
+}
+
+async function batalkan(db, idPengadaan) {
+  const id = Number(idPengadaan);
+  const r = await db.collection('pengadaan').deleteOne({ id_pengadaan: id, status_pengadaan: 'menunggu' });
+  if (r.deletedCount === 0) throw new UserError('Hanya permintaan berstatus menunggu yang bisa dibatalkan.');
+  await db.collection('detail_pengadaan').deleteMany({ id_pengadaan: id });
+}
+
+async function migrasiDataLama(db) {
+  const r = await db.collection('pengadaan').updateMany(
+    { status_pengadaan: { $exists: false } },
+    [{ $set: { status_pengadaan: 'selesai', tgl_terima: '$tgl_pengadaan' } }]);
+  return r.modifiedCount;
+}
+
+async function riwayat(db, filter = {}) {
   return db.collection('pengadaan').aggregate([
+    { $match: filter },
     { $lookup: { from: 'pemasok', localField: 'id_pemasok', foreignField: 'id_pemasok', as: 'pemasok' } },
     { $unwind: { path: '$pemasok', preserveNullAndEmptyArrays: true } },
     { $lookup: { from: 'detail_pengadaan', localField: 'id_pengadaan', foreignField: 'id_pengadaan', as: 'detail' } },
@@ -68,4 +100,4 @@ async function stokLengkap(db) {
   ]).toArray();
 }
 
-module.exports = { buatPengadaan, riwayat, stokLengkap };
+module.exports = { STATUS, buatPermintaan, setujui, tolak, batalkan, migrasiDataLama, riwayat, stokLengkap };

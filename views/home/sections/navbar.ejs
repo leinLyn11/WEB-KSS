@@ -1,0 +1,20 @@
+<% var nav = [['#beranda','Beranda'],['#layanan','Layanan'],['#dokter','Dokter'],['#kontak','Kontak']]; %>
+<header data-js="navbar" class="sticky top-0 z-40 bg-white/90 backdrop-blur transition-shadow">
+  <div class="max-w-6xl mx-auto px-5 h-[72px] flex items-center gap-6">
+    <%- include('../../components/ui/brand', { href: '/', size: 'lg' }) %>
+    <nav class="hidden lg:flex ml-auto gap-8">
+      <% nav.forEach(function (n) { %><a href="<%= n[0] %>" class="no-underline text-slate-700 hover:text-sky font-medium"><%= n[1] %></a><% }) %>
+    </nav>
+    <% if (pasien) { %>
+      <a href="/pasien" class="btn !rounded-full !px-6 !py-3 ml-auto lg:ml-0"><span class="material-symbols-rounded">account_circle</span><%= pasien.nama %></a>
+    <% } else { %>
+      <a href="/login/pasien" class="hidden sm:inline-flex no-underline text-slate-700 hover:text-sky font-medium ml-auto lg:ml-0">Masuk</a>
+      <a href="/register" class="btn !rounded-full !px-6 !py-3 ml-auto sm:ml-0"><span class="material-symbols-rounded">assignment_add</span>Daftar Online</a>
+    <% } %>
+    <button data-menu-btn class="lg:hidden text-ink" aria-label="Menu"><span class="material-symbols-rounded text-3xl">menu</span></button>
+  </div>
+  <nav data-menu-mobile class="lg:hidden hidden flex-col px-5 pb-4 gap-3 bg-white">
+    <% nav.forEach(function (n) { %><a href="<%= n[0] %>" class="no-underline text-slate-700 font-medium"><%= n[1] %></a><% }) %>
+    <% if (!pasien) { %><a href="/login/pasien" class="no-underline text-sky font-semibold">Masuk</a><% } %>
+  </nav>
+</header>

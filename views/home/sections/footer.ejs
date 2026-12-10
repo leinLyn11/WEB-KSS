@@ -1,0 +1,19 @@
+<footer class="bg-ink text-white">
+  <div class="max-w-6xl mx-auto px-5 py-16 grid lg:grid-cols-[2fr_1fr_1fr] gap-10">
+    <div>
+      <%- include('../../components/ui/brand', { href: '/', size: 'lg', dark: true }) %>
+      <h2 class="!text-3xl lg:!text-4xl !font-semibold !text-white mt-6 leading-tight"><%= k.klinik.nama %><br>Selalu Siap Melayani Anda</h2>
+      <p class="mt-4 text-slate-300">Hubungi kami untuk semua kebutuhan layanan kesehatan Anda.</p>
+      <div class="flex flex-wrap gap-3 mt-6">
+        <a href="tel:<%= k.klinik.telp %>" class="btn !rounded-full !px-6"><span class="material-symbols-rounded">call</span>Hubungi Kami</a>
+        <a href="mailto:<%= k.klinik.email %>" class="btn !rounded-full !px-6"><span class="material-symbols-rounded">mail</span>Email Kami</a>
+        <a href="<%= k.klinik.linkPeta %>" target="_blank" rel="noopener" class="btn !rounded-full !px-6"><span class="material-symbols-rounded">location_on</span>Lokasi Kami</a>
+      </div>
+    </div>
+    <div><h3 class="!text-xl !text-teal pb-3 border-b border-slate-600">Menu</h3>
+      <% [['#beranda','Beranda'],['#layanan','Layanan'],['#dokter','Dokter'],['#kontak','Kontak']].forEach(function (n) { %><a href="<%= n[0] %>" class="block mt-3 !text-slate-200 no-underline hover:!text-teal"><%= n[1] %></a><% }) %></div>
+    <div><h3 class="!text-xl !text-teal pb-3 border-b border-slate-600">Layanan Kami</h3>
+      <% poli.forEach(function (p) { %><a href="#layanan" class="block mt-3 !text-slate-200 no-underline hover:!text-teal"><%= p.nama_poli %></a><% }) %></div>
+  </div>
+  <div class="max-w-6xl mx-auto px-5 py-6 border-t border-slate-700 text-sm text-slate-400 text-right">© <%= new Date().getFullYear() %> <%= k.klinik.nama %>. All Rights Reserved.</div>
+</footer>

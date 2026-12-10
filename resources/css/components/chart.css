@@ -1,0 +1,6 @@
+@layer components {
+  .card .bar { @apply grid grid-cols-[130px_1fr_36px] gap-2.5 items-center mb-2 text-sm; }
+  .card .bar b { @apply text-right; }
+  .track { @apply bg-slate-100 h-3 rounded-full overflow-hidden; }
+  .track i { @apply block h-full bg-teal rounded-full; }
+}

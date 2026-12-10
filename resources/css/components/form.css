@@ -1,0 +1,11 @@
+@layer components {
+  .form { @apply grid gap-3.5 max-w-2xl; }
+  .form.inline { @apply flex flex-wrap items-end gap-4 max-w-none; }
+  .lbl { @apply grid gap-1 text-sm font-semibold text-ink; }
+  .est { @apply bg-mint/50 rounded-xl px-4 py-2 text-sm my-2.5; }
+  .row-item { @apply grid gap-2 mb-2 items-center grid-cols-1 md:grid-cols-[2fr_1fr_2fr_auto]; }
+  #dx-rows .row-item { @apply md:grid-cols-[2fr_2fr_auto]; }
+  .dx-baru { @apply grid gap-2 grid-cols-1 sm:grid-cols-2 md:col-span-full; }
+  .dx-baru[hidden] { @apply hidden; }
+  #pg-rows .row-item { @apply md:grid-cols-[2fr_1fr_1fr_auto]; }
+}

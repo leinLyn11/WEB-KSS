@@ -13,7 +13,6 @@ const router = express.Router();
 router.use(requireRole('admin'));
 router.post('/logout', logout);
 
-// ---------------------------------------------------------------- dashboard dan laporan
 router.get('/', wrap(async (req, res) => {
   res.render('admin/dashboard', { data: await laporan.dashboard(getDb()) });
 }));
@@ -22,14 +21,12 @@ router.get('/laporan', wrap(async (req, res) => {
   res.render('admin/laporan', { data: await laporan.laporan(getDb()) });
 }));
 
-// ---------------------------------------------------------------- semua kunjungan (tiket masuk)
 router.get('/kunjungan', wrap(async (req, res) => {
   const status = ['menunggu', 'diperiksa', 'menunggu_bayar', 'selesai'].includes(req.query.status) ? req.query.status : '';
   const daftar = await kunjungan.daftarKunjungan(getDb(), status ? { status_kunjungan: status } : {});
   res.render('admin/kunjungan', { daftar, status });
 }));
 
-// ---------------------------------------------------------------- pengadaan dan stok
 router.get('/pengadaan', wrap(async (req, res) => {
   const db = getDb();
   res.render('admin/pengadaan', {
@@ -43,11 +40,19 @@ router.post('/pengadaan', wrap(async (req, res) => {
   await aksi(req, res, '/admin/pengadaan', async () => {
     const b = req.body;
     const obat = toArray(b.obat), jumlah = toArray(b.jumlah), harga = toArray(b.harga);
-    const id = await pengadaan.buatPengadaan(getDb(), {
+    const id = await pengadaan.buatPermintaan(getDb(), {
       idPemasok: b.id_pemasok,
       items: obat.map((o, i) => ({ id_obat: o, jumlah: jumlah[i], harga_satuan: harga[i] }))
     });
-    flash(req, 'ok', `Pengadaan #${id} tersimpan dan stok obat sudah bertambah.`);
+    flash(req, 'ok', `Permintaan #${id} terkirim ke pemasok. Stok bertambah setelah pemasok menyetujui.`);
+    res.redirect('/admin/pengadaan');
+  });
+}));
+
+router.post('/pengadaan/:id/batal', wrap(async (req, res) => {
+  await aksi(req, res, '/admin/pengadaan', async () => {
+    await pengadaan.batalkan(getDb(), req.params.id);
+    flash(req, 'ok', `Permintaan #${req.params.id} dibatalkan.`);
     res.redirect('/admin/pengadaan');
   });
 }));
@@ -56,7 +61,6 @@ router.get('/stok', wrap(async (req, res) => {
   res.render('admin/stok', { stok: await pengadaan.stokLengkap(getDb()) });
 }));
 
-// ---------------------------------------------------------------- data master (CRUD generik)
 function entitas(req, res, next) {
   const ent = entities[req.params.entity];
   if (!ent) return res.status(404).render('error', { kode: 404, pesan: 'Data master tidak dikenal.' });
@@ -65,7 +69,6 @@ function entitas(req, res, next) {
   next();
 }
 
-// ambil opsi dropdown untuk field bertipe select
 async function siapkanOpsi(db, ent) {
   const opsi = {};
   for (const f of ent.fields) {
@@ -79,7 +82,6 @@ async function siapkanOpsi(db, ent) {
   return opsi;
 }
 
-// ubah isian form menjadi dokumen sesuai tipe field
 function bacaForm(ent, body) {
   const doc = {};
   for (const f of ent.fields) {
@@ -112,6 +114,25 @@ function bacaForm(ent, body) {
   return doc;
 }
 
+const KOLOM_AKUN = { pasien: 'id_pasien', dokter: 'id_dokter', pemasok: 'id_pemasok' };
+
+async function cekUnik(db, ent, doc, kecuali) {
+  for (const f of ent.fields) {
+    if (!f.unik || doc[f.name] === '' || doc[f.name] == null) continue;
+    const filter = { [f.name]: doc[f.name] };
+    if (kecuali != null) filter[ent.id] = { $ne: kecuali };
+    if (await db.collection(ent.col).findOne(filter)) throw new UserError(`${f.label} sudah dipakai.`);
+  }
+}
+
+async function cekJadwalGanda(db, doc, kecualiId) {
+  const filter = { id_dokter: doc.id_dokter, tgl_praktik: doc.tgl_praktik };
+  if (kecualiId != null) filter.id_jadwal = { $ne: kecualiId };
+  if (await db.collection('jadwal_praktik').findOne(filter)) {
+    throw new UserError('Dokter ini sudah punya jadwal pada tanggal tersebut. Satu dokter hanya boleh punya satu jadwal per hari.');
+  }
+}
+
 router.get('/master/:entity', entitas, wrap(async (req, res) => {
   const db = getDb(), ent = req.ent;
   const rows = await db.collection(ent.col).find().sort(ent.sort || { [ent.id]: 1 }).toArray();
@@ -127,20 +148,23 @@ router.post('/master/:entity', entitas, wrap(async (req, res) => {
   const db = getDb(), ent = req.ent;
   await aksi(req, res, `/admin/master/${req.key}/baru`, async () => {
     const doc = bacaForm(ent, req.body);
+    await cekUnik(db, ent, doc, null);
+    if (req.key === 'jadwal') await cekJadwalGanda(db, doc, null);
     const id = await nextId(db, ent.col, ent.id);
     await db.collection(ent.col).insertOne({ [ent.id]: id, ...(ent.defaults || {}), ...doc });
     let info = '';
-    if (ent.akun) {                       // dokter/pasien baru otomatis mendapat akun login
+    if (ent.akun) {
       const username = ent.akun + id, pw = ent.akun + '123';
-      if (!(await db.collection('pengguna').findOne({ username }))) {
-        await db.collection('pengguna').insertOne({
-          id_pengguna: await nextId(db, 'pengguna', 'id_pengguna'), username, password_hash: password.hash(pw), role: ent.akun,
-          id_pasien: ent.akun === 'pasien' ? id : null, id_dokter: ent.akun === 'dokter' ? id : null
+      if (!(await db.collection('akun').findOne({ username }))) {
+        await db.collection('akun').insertOne({
+          id_akun: await nextId(db, 'akun', 'id_akun'), username, password_hash: password.hash(pw), role: ent.akun,
+          id_pasien: ent.akun === 'pasien' ? id : null, id_dokter: ent.akun === 'dokter' ? id : null,
+          id_klinik: null, id_pemasok: ent.akun === 'pemasok' ? id : null
         });
         info = ` Akun login: ${username} / ${pw}`;
       }
     }
-    if (req.key === 'obat') {             // obat baru: siapkan baris stok = 0
+    if (req.key === 'obat') {
       await db.collection('stok_obat').insertOne({ id_stok: await nextId(db, 'stok_obat', 'id_stok'), id_klinik: 1, id_obat: id, stok: 0 });
     }
     flash(req, 'ok', `${ent.title} berhasil ditambahkan.${info}`);
@@ -159,6 +183,18 @@ router.post('/master/:entity/:id', entitas, wrap(async (req, res) => {
   const db = getDb(), ent = req.ent;
   await aksi(req, res, `/admin/master/${req.key}/${req.params.id}/edit`, async () => {
     const doc = bacaForm(ent, req.body);
+    await cekUnik(db, ent, doc, Number(req.params.id));
+    if (req.key === 'jadwal') {
+      await cekJadwalGanda(db, doc, Number(req.params.id));
+      const lama = await db.collection('jadwal_praktik').findOne({ id_jadwal: Number(req.params.id) });
+      const terpakai = lama ? await kunjungan.kunjunganJadwal(db, lama) : 0;
+      if (terpakai > 0) {
+        if (lama.id_dokter !== doc.id_dokter || lama.tgl_praktik.getTime() !== doc.tgl_praktik.getTime()) {
+          throw new UserError('Dokter dan tanggal tidak bisa diubah karena sudah ada kunjungan pada jadwal ini.');
+        }
+        if (doc.kuota < terpakai) throw new UserError(`Kuota tidak boleh kurang dari jumlah kunjungan (${terpakai}).`);
+      }
+    }
     await db.collection(ent.col).updateOne({ [ent.id]: Number(req.params.id) }, { $set: doc });
     flash(req, 'ok', `${ent.title} berhasil diubah.`);
     res.redirect('/admin/master/' + req.key);
@@ -168,13 +204,19 @@ router.post('/master/:entity/:id', entitas, wrap(async (req, res) => {
 router.post('/master/:entity/:id/hapus', entitas, wrap(async (req, res) => {
   const db = getDb(), ent = req.ent, id = Number(req.params.id);
   await aksi(req, res, '/admin/master/' + req.key, async () => {
+    if (req.key === 'jadwal') {
+      const j = await db.collection('jadwal_praktik').findOne({ id_jadwal: id });
+      if (j && await kunjungan.kunjunganJadwal(db, j) > 0) {
+        throw new UserError('Jadwal Praktik tidak bisa dihapus karena masih dipakai di data kunjungan.');
+      }
+    }
     for (const [col, field] of ent.refs) {
       if (await db.collection(col).findOne({ [field]: id })) {
         throw new UserError(`${ent.title} tidak bisa dihapus karena masih dipakai di data ${col.replace('_', ' ')}.`);
       }
     }
     await db.collection(ent.col).deleteOne({ [ent.id]: id });
-    if (ent.akun) await db.collection('pengguna').deleteMany({ [ent.akun === 'pasien' ? 'id_pasien' : 'id_dokter']: id });
+    if (ent.akun) await db.collection('akun').deleteMany({ [KOLOM_AKUN[ent.akun]]: id });
     if (req.key === 'obat') await db.collection('stok_obat').deleteMany({ id_obat: id });
     flash(req, 'ok', `${ent.title} berhasil dihapus.`);
     res.redirect('/admin/master/' + req.key);

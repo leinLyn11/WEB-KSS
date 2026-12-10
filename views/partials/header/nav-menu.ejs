@@ -1,0 +1,14 @@
+<%
+  var menu = {
+    pasien: [['/pasien','Kunjungan Saya','event_note'],['/pasien/buat','Buat Kunjungan','add_circle']],
+    dokter: [['/dokter','Antrian & Jadwal','queue']],
+    pemasok: [['/pemasok','Permintaan & Riwayat','local_shipping']],
+    admin: [['/admin','Dashboard','dashboard'],['/admin/kunjungan','Kunjungan','assignment'],['/admin/pengadaan','Pengadaan','local_shipping'],['/admin/stok','Stok','inventory_2'],['/admin/laporan','Laporan','bar_chart'],['/admin/master/pasien','Data Master','database']]
+  }[user.role] || [];
+%>
+<nav class="flex flex-1 flex-wrap gap-1">
+  <% menu.forEach(function (m) { var on = currentPath === m[0] || (m[0] !== '/' + user.role && currentPath.indexOf(m[0]) === 0); %>
+    <a href="<%= m[0] %>" class="no-underline flex items-center gap-1 px-3 py-2 rounded-xl text-sm font-medium transition <%= on ? 'bg-mint text-ink' : 'text-slate-600 hover:bg-snow hover:text-ink' %>">
+      <span class="material-symbols-rounded text-[18px]"><%= m[2] %></span><%= m[1] %></a>
+  <% }) %>
+</nav>

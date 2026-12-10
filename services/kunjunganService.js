@@ -1,9 +1,9 @@
-// Seluruh logika alur kunjungan: buat tiket -> periksa -> tagihan -> bayar -> selesai.
 const { UserError, todayUTC } = require('../lib/helpers');
 const { nextId } = require('../lib/ids');
 
 const ID_KLINIK = 1;
 const METODE = ['tunai', 'qris', 'transfer'];
+const PENYAKIT_BARU = '__baru__';
 
 async function daftarPoli(db) {
   return db.collection('poli').find().sort({ id_poli: 1 }).toArray();
@@ -13,19 +13,20 @@ async function dokterByPoli(db, idPoli) {
   return db.collection('dokter').find({ id_poli: Number(idPoli) }).sort({ nama_dokter: 1 }).toArray();
 }
 
-// jadwal mendatang seorang dokter beserta sisa kuotanya
+const kunjunganJadwal = (db, jadwal) =>
+  db.collection('kunjungan').countDocuments({ id_dokter: jadwal.id_dokter, tgl_kunjungan: jadwal.tgl_praktik });
+
 async function jadwalTersedia(db, idDokter) {
   const jadwal = await db.collection('jadwal_praktik')
     .find({ id_dokter: Number(idDokter), tgl_praktik: { $gte: todayUTC() } })
     .sort({ tgl_praktik: 1 }).toArray();
   for (const j of jadwal) {
-    j.terpakai = await db.collection('kunjungan').countDocuments({ id_dokter: j.id_dokter, tgl_kunjungan: j.tgl_praktik });
+    j.terpakai = await kunjunganJadwal(db, j);
     j.sisa = Math.max(0, (j.kuota || 0) - j.terpakai);
   }
   return jadwal;
 }
 
-// daftar kunjungan lengkap dengan data pasien, dokter, poli, dan pembayaran ($lookup)
 async function daftarKunjungan(db, filter, sort) {
   return db.collection('kunjungan').aggregate([
     { $match: filter || {} },
@@ -48,7 +49,7 @@ async function buatKunjungan(db, { idPasien, idDokter, idJadwal, keluhan }) {
   const jadwal = await db.collection('jadwal_praktik').findOne({ id_jadwal: Number(idJadwal) });
   if (!jadwal || jadwal.id_dokter !== Number(idDokter)) throw new UserError('Jadwal tidak valid untuk dokter yang dipilih.');
   if (jadwal.tgl_praktik < todayUTC()) throw new UserError('Jadwal sudah lewat.');
-  const terpakai = await db.collection('kunjungan').countDocuments({ id_dokter: jadwal.id_dokter, tgl_kunjungan: jadwal.tgl_praktik });
+  const terpakai = await kunjunganJadwal(db, jadwal);
   if (terpakai >= (jadwal.kuota || 0)) throw new UserError('Kuota pada jadwal ini sudah penuh.');
   const dobel = await db.collection('kunjungan').findOne({
     id_pasien: idPasien, id_dokter: jadwal.id_dokter, tgl_kunjungan: jadwal.tgl_praktik, status_kunjungan: { $ne: 'selesai' }
@@ -69,26 +70,37 @@ async function mulaiPeriksa(db, idKunjungan, idDokter) {
   if (r.matchedCount === 0) throw new UserError('Kunjungan tidak dapat diperiksa (status bukan menunggu).');
 }
 
-// dokter menyimpan diagnosa + resep; sistem membuat tagihan otomatis
 async function simpanPemeriksaan(db, { idKunjungan, idDokter, diagnosa, resep, biayaJasa }) {
   const k = await db.collection('kunjungan').findOne({ id_kunjungan: Number(idKunjungan), id_dokter: idDokter });
   if (!k) throw new UserError('Kunjungan tidak ditemukan.');
   if (k.status_kunjungan !== 'diperiksa') throw new UserError('Kunjungan harus berstatus diperiksa.');
   if (await db.collection('pembayaran').findOne({ id_kunjungan: k.id_kunjungan })) throw new UserError('Pemeriksaan ini sudah disimpan.');
 
-  // --- diagnosa
   const dx = [];
+  const baruDalamForm = new Map();
   for (const d of diagnosa) {
     if (!d.id_penyakit) continue;
-    const penyakit = await db.collection('penyakit').findOne({ id_penyakit: Number(d.id_penyakit) });
-    if (!penyakit) throw new UserError('Penyakit tidak valid.');
     const tindakan = (d.tindakan || '').trim();
     if (tindakan.length > 100) throw new UserError('Tindakan maksimal 100 karakter.');
-    dx.push({ id_penyakit: penyakit.id_penyakit, tindakan });
+    if (d.id_penyakit === PENYAKIT_BARU) {
+      const nama = (d.nama_baru || '').trim().replace(/\s+/g, ' ');
+      const jenis = (d.jenis_baru || '').trim();
+      if (!nama) throw new UserError('Nama penyakit baru wajib diisi.');
+      if (nama.length > 50) throw new UserError('Nama penyakit maksimal 50 karakter.');
+      if (jenis.length > 50) throw new UserError('Jenis penyakit maksimal 50 karakter.');
+      const ada = await db.collection('penyakit').findOne({ nama_penyakit: nama }, { collation: { locale: 'en', strength: 2 } });
+      if (ada) { dx.push({ id_penyakit: ada.id_penyakit, tindakan }); continue; }
+      const kunci = nama.toLowerCase();
+      if (!baruDalamForm.has(kunci)) baruDalamForm.set(kunci, { nama_penyakit: nama, jenis_penyakit: jenis });
+      dx.push({ baruKunci: kunci, tindakan });
+    } else {
+      const penyakit = await db.collection('penyakit').findOne({ id_penyakit: Number(d.id_penyakit) });
+      if (!penyakit) throw new UserError('Penyakit tidak valid.');
+      dx.push({ id_penyakit: penyakit.id_penyakit, tindakan });
+    }
   }
   if (!dx.length) throw new UserError('Minimal satu diagnosa harus dipilih.');
 
-  // --- resep (obat yang sama digabung agar unik per resep)
   const gabung = new Map();
   for (const r of resep) {
     if (!r.id_obat) continue;
@@ -111,13 +123,19 @@ async function simpanPemeriksaan(db, { idKunjungan, idDokter, diagnosa, resep, b
     items.push(it);
   }
 
-  // --- biaya jasa: default tarif poli dokter, boleh diubah dokter
   const dokter = await db.collection('dokter').findOne({ id_dokter: idDokter });
   const poli = dokter ? await db.collection('poli').findOne({ id_poli: dokter.id_poli }) : null;
   const jasa = (biayaJasa === undefined || biayaJasa === '' || biayaJasa === null) ? ((poli && poli.tarif_jasa) || 0) : Number(biayaJasa);
   if (!(jasa >= 0)) throw new UserError('Biaya jasa tidak valid.');
 
-  // --- simpan
+  if (baruDalamForm.size) {
+    let idPenyakit = await nextId(db, 'penyakit', 'id_penyakit');
+    for (const p of baruDalamForm.values()) {
+      p.id_penyakit = idPenyakit++;
+      await db.collection('penyakit').insertOne({ id_penyakit: p.id_penyakit, nama_penyakit: p.nama_penyakit, jenis_penyakit: p.jenis_penyakit });
+    }
+    for (const d of dx) if (d.baruKunci) d.id_penyakit = baruDalamForm.get(d.baruKunci).id_penyakit;
+  }
   let idDx = await nextId(db, 'diagnosa', 'id_diagnosa');
   await db.collection('diagnosa').insertMany(dx.map((d) => ({
     id_diagnosa: idDx++, id_kunjungan: k.id_kunjungan, id_penyakit: d.id_penyakit, tindakan: d.tindakan
@@ -138,7 +156,6 @@ async function simpanPemeriksaan(db, { idKunjungan, idDokter, diagnosa, resep, b
   await db.collection('kunjungan').updateOne({ id_kunjungan: k.id_kunjungan }, { $set: { status_kunjungan: 'menunggu_bayar' } });
 }
 
-// pasien membayar: stok berkurang, resep dilayani, tagihan lunas
 async function bayar(db, { idKunjungan, idPasien, metode }) {
   if (!METODE.includes(metode)) throw new UserError('Pilih metode pembayaran.');
   const k = await db.collection('kunjungan').findOne({ id_kunjungan: Number(idKunjungan), id_pasien: idPasien });
@@ -160,7 +177,6 @@ async function bayar(db, { idKunjungan, idPasien, metode }) {
     { $set: { status_bayar: 'lunas', tgl_bayar: new Date(), metode_bayar: metode } });
 }
 
-// dokter menyelesaikan kunjungan setelah tagihan lunas
 async function selesaikan(db, idKunjungan, idDokter) {
   const p = await db.collection('pembayaran').findOne({ id_kunjungan: Number(idKunjungan) });
   if (!p || p.status_bayar !== 'lunas') throw new UserError('Pembayaran belum lunas, kunjungan belum bisa diselesaikan.');
@@ -170,7 +186,6 @@ async function selesaikan(db, idKunjungan, idDokter) {
   if (r.matchedCount === 0) throw new UserError('Kunjungan tidak dapat diselesaikan.');
 }
 
-// seluruh data satu kunjungan untuk halaman detail
 async function detail(db, idKunjungan) {
   const k = await db.collection('kunjungan').findOne({ id_kunjungan: Number(idKunjungan) });
   if (!k) return null;
@@ -192,10 +207,12 @@ async function detail(db, idKunjungan) {
       obat.push({ nama_obat: o ? o.nama_obat : '-', harga_jual: harga, jumlah: d.jumlah, aturan_pakai: d.aturan_pakai, subtotal: harga * d.jumlah });
     }
   }
-  return { kunjungan: k, pasien, dokter, poli, pembayaran, resep, diagnosa, obat };
+  const totalObatSekarang = obat.reduce((n, o) => n + o.subtotal, 0);
+  const hargaBerubah = !!(pembayaran && Number(pembayaran.biaya_obat) !== totalObatSekarang);
+  return { kunjungan: k, pasien, dokter, poli, pembayaran, resep, diagnosa, obat, hargaBerubah };
 }
 
 module.exports = {
-  ID_KLINIK, METODE, daftarPoli, dokterByPoli, jadwalTersedia, daftarKunjungan,
+  ID_KLINIK, METODE, PENYAKIT_BARU, daftarPoli, dokterByPoli, jadwalTersedia, kunjunganJadwal, daftarKunjungan,
   buatKunjungan, mulaiPeriksa, simpanPemeriksaan, bayar, selesaikan, detail
 };

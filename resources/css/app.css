@@ -1,0 +1,21 @@
+@import 'tailwindcss';
+
+@source '../../views';
+@source '../../public/js';
+
+@import './theme.css';
+@import './base.css';
+
+@import './components/button.css';
+@import './components/card.css';
+@import './components/stat.css';
+@import './components/table.css';
+@import './components/badge.css';
+@import './components/form.css';
+@import './components/alert.css';
+@import './components/filter.css';
+@import './components/jadwal.css';
+@import './components/chart.css';
+@import './components/info.css';
+@import './components/auth.css';
+@import './components/home.css';

@@ -1,0 +1,28 @@
+<% var info = [['location_on','Alamat',k.klinik.alamat],['mail','Email',k.klinik.email],['call','Nomor Telepon',k.klinik.telp]]; %>
+<section id="kontak" class="py-20">
+  <div class="max-w-6xl mx-auto px-5">
+    <%- include('../../components/ui/section-title', { awal: 'Hubungi', akhir: 'Kami', warna: 'teal', akhirBerwarna: true, subjudul: 'Siap memprioritaskan kesehatan Anda? Buat janji temu atau pelajari layanan kami.' }) %>
+    <div class="grid lg:grid-cols-2 gap-8 mt-12">
+      <div data-js="stagger" class="space-y-5">
+        <% info.forEach(function (x) { %>
+        <div class="bg-white rounded-2xl shadow-soft p-6 flex gap-4">
+          <%- include('../../components/ui/icon-circle', { ikon: x[0], warna: 'teal' }) %>
+          <div><h3 class="!mt-0 !text-lg"><%= x[1] %></h3><p class="text-slate-600"><%= x[2] %></p></div>
+        </div>
+        <% }) %>
+        <div class="bg-white rounded-2xl shadow-soft p-6 flex gap-4">
+          <%- include('../../components/ui/icon-circle', { ikon: 'schedule', warna: 'teal' }) %>
+          <div><h3 class="!mt-0 !text-lg">Jam Operasional</h3>
+            <% k.klinik.jam.forEach(function (j) { %><p class="text-slate-600"><%= j[0] %> : <%= j[1] %></p><% }) %></div>
+        </div>
+        <a href="<%= pasien ? '/pasien/buat' : '/register' %>" class="btn !rounded-xl !py-4 !text-base w-full justify-center"><span class="material-symbols-rounded">calendar_add_on</span>Buat Janji Temu</a>
+      </div>
+      <div data-js="reveal" data-reveal="right" class="rounded-2xl overflow-hidden shadow-soft min-h-[420px]">
+        <div class="relative h-full min-h-[420px]">
+          <iframe src="<%= k.klinik.peta %>" class="w-full h-full min-h-[420px] border-0" loading="lazy" title="Peta lokasi" referrerpolicy="no-referrer-when-downgrade"></iframe>
+          <a href="<%= k.klinik.linkPeta %>" target="_blank" rel="noopener" class="btn !rounded-full absolute top-4 left-4 shadow-soft"><span class="material-symbols-rounded">open_in_new</span>Buka di Google Maps</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

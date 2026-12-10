@@ -1,7 +1,7 @@
 <%- include('../partials/head', { title: 'Pengadaan Obat' }) %>
 <div class="page-head"><h1>Pengadaan Obat</h1></div>
 <form method="post" action="/admin/pengadaan" class="card" id="form-pengadaan">
-  <p class="muted">Setelah disimpan, pesanan dianggap langsung diterima pemasok dan stok obat otomatis bertambah.</p>
+  <p class="muted">Setelah dikirim, permintaan berstatus <b>menunggu</b> dan stok belum berubah. Stok baru bertambah setelah pemasok menyetujui permintaan.</p>
   <div class="form inline">
     <label>Pemasok (hanya yang kontraknya aktif)
       <select name="id_pemasok" required>
@@ -10,11 +10,11 @@
       </select>
     </label>
   </div>
-  <h3>Obat yang dipesan</h3>
+  <h3>Obat yang diminta</h3>
   <div id="pg-rows"></div>
   <button type="button" class="btn small ghost" data-add="tpl-pg" data-target="pg-rows">+ Tambah obat</button>
-  <div class="est">Total pesanan: <b id="est-pg">Rp 0</b></div>
-  <button class="btn" type="submit">Simpan Pengadaan</button>
+  <div class="est">Total permintaan: <b id="est-pg">Rp 0</b></div>
+  <button class="btn" type="submit">Kirim</button>
 </form>
 <template id="tpl-pg">
   <div class="row-item">
@@ -32,11 +32,18 @@
   <h3>Riwayat pengadaan</h3>
   <% if (!riwayat.length) { %><p class="muted">Belum ada pengadaan.</p><% } else { %>
   <div class="scroll"><table>
-    <thead><tr><th>#</th><th>Tanggal</th><th>Pemasok</th><th class="num">Jenis obat</th><th class="num">Total</th></tr></thead>
+    <thead><tr><th>#</th><th>Tanggal</th><th>Pemasok</th><th class="num">Jenis obat</th><th class="num">Total</th><th>Status</th><th>Diterima</th><th></th></tr></thead>
     <tbody>
     <% riwayat.forEach(function (p) { %>
       <tr><td><%= p.id_pengadaan %></td><td><%= fmt.tgl(p.tgl_pengadaan) %></td><td><%= p.pemasok ? p.pemasok.nama_pemasok : '-' %></td>
-          <td class="num"><%= p.jenis_obat %></td><td class="num"><%= fmt.rupiah(p.total) %></td></tr>
+          <td class="num"><%= p.jenis_obat %></td><td class="num"><%= fmt.rupiah(p.total) %></td>
+          <td><span class="badge <%= fmt.statusClass(p.status_pengadaan) %>"><%= fmt.statusLabel(p.status_pengadaan) %></span></td>
+          <td><%= fmt.tgl(p.tgl_terima) %></td>
+          <td><% if (p.status_pengadaan === 'menunggu') { %>
+            <form method="post" action="/admin/pengadaan/<%= p.id_pengadaan %>/batal" onsubmit="return confirm('Batalkan permintaan #<%= p.id_pengadaan %>?')">
+              <button class="btn small danger" type="submit">Batalkan</button>
+            </form>
+          <% } %></td></tr>
     <% }) %>
     </tbody>
   </table></div>

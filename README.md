@@ -1,35 +1,66 @@
-# Versi Web (Node.js + Express + MongoDB)
+# Klinik Sehat Sentosa (Web)
 
-## Persiapan
-1. Pasang Node.js 18 atau lebih baru (https://nodejs.org) dan pastikan MongoDB menyala.
-2. Jalankan `database/siapkan_database.js` (lihat README di folder induk).
+Aplikasi web klinik untuk pasien, dokter, admin, dan pemasok.
 
-## Menjalankan
+## Alat yang digunakan
+
+| Alat | Fungsi |
+|------|--------|
+| Node.js (versi 18 atau lebih baru) | Menjalankan aplikasi |
+| npm | Memasang paket dan menjalankan perintah |
+| Express | Framework server web |
+| express-session | Sesi login |
+| EJS | Template halaman |
+| MongoDB | Database |
+| Driver `mongodb` | Penghubung Node.js ke MongoDB |
+| Tailwind CSS | Gaya tampilan |
+| esbuild | Membundel JavaScript |
+| GSAP | Animasi |
+| Git | Pengelolaan versi kode |
+
+## Cara menjalankan
+
+1. Pasang Node.js (https://nodejs.org) dan MongoDB, lalu pastikan MongoDB sudah menyala.
+2. Siapkan database dengan menjalankan `database/siapkan_database.js` (ada di folder induk proyek, bukan di folder ini).
+3. Pasang paket:
+   ```
+   npm install
+   ```
+4. Jalankan aplikasi:
+   ```
+   npm start
+   ```
+5. Buka http://localhost:3000
+
+`npm start` otomatis membangun CSS dan JS terlebih dahulu.
+
+## Pengaturan opsional
+
+Atur lewat environment variable bila perlu:
+
+| Variabel | Bawaan |
+|----------|--------|
+| `MONGO_URI` | `mongodb://localhost:27017` |
+| `DB_NAME` | `klinik_sehat_sentosa` |
+| `PORT` | `3000` |
+| `SESSION_SECRET` | nilai bawaan di `server.js` (ganti saat dipakai sungguhan) |
+
+## Saat mengubah tampilan
+
+Jalankan dua perintah ini di terminal terpisah:
+
 ```
-cd web
-npm install
-npm start
+npm run dev:css
+npm run dev:js
 ```
-Buka http://localhost:3000
 
-Opsi lingkungan (boleh dilewati): `MONGO_URI` (default `mongodb://localhost:27017`), `DB_NAME`
-(default `klinik_sehat_sentosa`), `PORT` (default 3000), `SESSION_SECRET`.
+## Halaman login
 
-## Demo tiga peran sekaligus
-Halaman awal (`/`) menyediakan tiga pintu masuk: `/login/pasien`, `/login/dokter`, dan `/login/admin`.
-Seluruh aplikasi memakai satu sesi dan satu cookie, tetapi tiap peran punya "guard" (slot login) sendiri
-di dalam sesi itu, mirip guard `web` dan `admin` pada Laravel. Karena itu pasien, dokter, dan admin bisa login
-**bersamaan di satu browser dan satu alamat** (buka tiga tab). Guard dipilih dari alamat (`/pasien`, `/dokter`,
-`/admin`), dan tombol Keluar hanya mengeluarkan peran di tab itu.
+| Peran | Alamat |
+|-------|--------|
+| Pasien | `/login/pasien` |
+| Dokter | `/login/dokter` |
+| Admin | `/login/admin` |
+| Pemasok | `/login/pemasok` (tidak ditautkan dari halaman awal) |
 
-## Struktur
-```
-server.js            titik masuk, session, pemasangan route
-config/db.js         koneksi MongoDB
-lib/                 helpers, password (PBKDF2), id otomatis, konfigurasi data master
-middleware/auth.js   guard per peran (tentukanGuard), cek login dan peran, logout
-services/            logika bisnis: kunjungan, pengadaan, laporan (aggregation)
-routes/              auth (pilih peran, login, daftar), pasien (+ api dropdown berantai), dokter, admin
-views/               halaman EJS per peran + partials
-public/              css dan js sisi browser
-```
+Setiap peran punya sesi login sendiri, jadi beberapa peran bisa login bersamaan di satu browser (buka tab berbeda).

@@ -1,0 +1,21 @@
+<section id="layanan" class="py-20 bg-snow">
+  <div class="max-w-6xl mx-auto px-5">
+    <%- include('../../components/ui/section-title', { awal: 'Layanan Medis', akhir: 'Kami', warna: 'teal', subjudul: 'Poli yang tersedia di klinik kami beserta tarif jasa pemeriksaannya.' }) %>
+    <div data-js="stagger" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8 mt-12">
+      <% poli.forEach(function (p) { %>
+      <article class="group bg-white rounded-2xl overflow-hidden shadow-soft transition-[transform,box-shadow] duration-300 hover:-translate-y-2 hover:shadow-xl">
+        <div class="overflow-hidden">
+          <%- include('../../components/ui/photo', { src: p.foto, alt: 'Ruang ' + p.nama_poli, ikon: k.ikonPoli(p.nama_poli),
+                kelas: 'h-48 transition duration-500 group-hover:scale-105', gradien: 'from-mint to-teal', ukuranIkon: '!text-7xl' }) %>
+        </div>
+        <div class="p-6">
+          <h3 class="!mt-0 !text-xl"><%= p.nama_poli %></h3>
+          <p class="text-sm text-slate-600 flex items-center gap-1"><span class="material-symbols-rounded text-[18px] text-teal-dark">meeting_room</span><%= p.lokasi_ruang || 'Ruang poli' %></p>
+          <p class="text-sm text-slate-600 flex items-center gap-1 mt-1"><span class="material-symbols-rounded text-[18px] text-teal-dark">payments</span>Tarif jasa <%= fmt.rupiah(p.tarif_jasa) %></p>
+        </div>
+      </article>
+      <% }) %>
+    </div>
+    <% if (!poli.length) { %><p class="text-slate-500 text-center mt-6">Data poli belum tersedia.</p><% } %>
+  </div>
+</section>

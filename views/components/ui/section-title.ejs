@@ -1,0 +1,7 @@
+<% var _w = typeof warna !== 'undefined' ? warna : 'teal'; var _ab = typeof akhirBerwarna !== 'undefined' && akhirBerwarna; %>
+<div class="text-center max-w-2xl mx-auto" data-js="reveal">
+  <h2 class="!text-4xl lg:!text-5xl !font-semibold">
+    <% if (_ab) { %><%= awal %> <span class="text-<%= _w %>"><%= akhir %></span><% } else { %><span class="text-<%= _w %>"><%= awal %></span> <%= akhir %><% } %>
+  </h2>
+  <% if (typeof subjudul !== 'undefined' && subjudul) { %><p class="mt-4 text-slate-600 leading-relaxed"><%= subjudul %></p><% } %>
+</div>

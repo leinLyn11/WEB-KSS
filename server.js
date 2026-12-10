@@ -44,6 +44,8 @@ app.use((req, res, next) => {
 app.use('/pasien', require('./routes/pasien'));
 app.use('/dokter', require('./routes/dokter'));
 app.use('/admin', require('./routes/admin'));
+app.use('/pemasok', require('./routes/pemasok'));
+app.use('/', require('./routes/home'));
 app.use('/', require('./routes/auth'));
 
 app.use((req, res) => {

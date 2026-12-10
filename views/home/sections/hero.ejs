@@ -1,0 +1,24 @@
+<section id="beranda" data-js="hero" class="relative overflow-hidden bg-white">
+  <div data-js="float" data-speed="3" class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-mint/60 blur-3xl"></div>
+  <div class="relative max-w-6xl mx-auto px-5 py-16 lg:py-24 grid lg:grid-cols-2 gap-12 items-center">
+    <div>
+      <div data-hero-in><%- include('../../components/ui/eyebrow', { teks: 'Selamat datang di ' + k.klinik.nama }) %></div>
+      <h1 data-hero-in class="!text-5xl lg:!text-6xl !font-semibold !leading-tight mt-4 text-slate-700">Kesehatan Anda,<br><span class="text-teal">Prioritas Kami</span></h1>
+      <p data-hero-in class="mt-6 text-slate-600 leading-relaxed max-w-xl">Layanan kesehatan terpadu dan bersahabat. Didukung <span class="text-sky font-medium">tenaga ahli berpengalaman</span> dan <span class="text-sky font-medium">pendaftaran online</span>, Anda cukup pilih poli, dokter, dan jadwal dari rumah.</p>
+      <div data-hero-in class="grid grid-cols-2 gap-4 mt-8 max-w-md">
+        <div class="rounded-2xl bg-white shadow-soft p-5 text-center"><b data-js="counter" data-count="<%= dokter.length %>" class="text-4xl text-teal-dark">0</b><p class="text-teal-dark font-medium mt-1">Dokter Aktif</p></div>
+        <div class="rounded-2xl bg-white shadow-soft p-5 text-center"><b data-js="counter" data-count="<%= totalPasien %>" class="text-4xl text-teal-dark">0</b><p class="text-teal-dark font-medium mt-1">Pasien Terdaftar</p></div>
+      </div>
+      <a data-hero-in href="<%= pasien ? '/pasien/buat' : '/register' %>" class="btn !rounded-xl !px-8 !py-4 !text-base mt-8 w-full max-w-md justify-center">
+        <span class="material-symbols-rounded">calendar_add_on</span>Buat Janji Temu</a>
+    </div>
+    <div data-hero-img class="relative">
+      <%- include('../../components/ui/photo', { src: foto.hero, alt: 'Gedung ' + k.klinik.nama, ikon: 'health_and_safety',
+            kelas: 'aspect-[4/5] rounded-[2rem] shadow-soft', gradien: 'from-mint via-teal to-sky', ukuranIkon: '!text-[180px]' }) %>
+      <div data-js="float" data-speed="4" class="absolute -bottom-6 -left-6 bg-white rounded-2xl shadow-soft px-5 py-4 flex items-center gap-3">
+        <%- include('../../components/ui/icon-circle', { ikon: 'verified', warna: 'mint' }) %>
+        <div><b class="block">Antrian Online</b><small class="text-slate-500">Tanpa menunggu lama</small></div>
+      </div>
+    </div>
+  </div>
+</section>

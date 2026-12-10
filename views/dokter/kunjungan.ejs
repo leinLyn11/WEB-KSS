@@ -29,17 +29,22 @@
     </label>
     <div class="est">Biaya obat: <b id="est-obat">Rp 0</b><br>Total tagihan: <b id="est-total">Rp 0</b></div>
   </div>
-  <button class="btn" type="submit">Simpan dan Kirim Tagihan ke Pasien</button>
+  <button class="btn" type="submit">Simpan</button>
 </form>
 
 <template id="tpl-dx">
   <div class="row-item">
-    <select name="penyakit[]" required>
+    <select name="penyakit[]" class="dx-sel" required>
       <option value="">-- pilih penyakit --</option>
       <% penyakit.forEach(function (p) { %><option value="<%= p.id_penyakit %>"><%= p.nama_penyakit %> (<%= p.jenis_penyakit %>)</option><% }) %>
+      <option value="__baru__">+ Penyakit baru</option>
     </select>
     <input name="tindakan[]" maxlength="100" placeholder="Tindakan">
     <button type="button" class="btn small danger" data-remove>&times;</button>
+    <span class="dx-baru" hidden>
+      <input name="nama_baru[]" class="dx-nama" maxlength="50" placeholder="Nama penyakit baru">
+      <input name="jenis_baru[]" maxlength="50" placeholder="Jenis penyakit (mis. Infeksi)">
+    </span>
   </div>
 </template>
 <template id="tpl-rx">

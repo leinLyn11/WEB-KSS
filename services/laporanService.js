@@ -1,4 +1,3 @@
-// Laporan dan dashboard admin: semuanya memakai aggregation pipeline.
 const { todayUTC } = require('../lib/helpers');
 
 const LUNAS = { status_bayar: 'lunas' };
@@ -15,6 +14,7 @@ async function ringkasan(db) {
     totalDokter: await db.collection('dokter').countDocuments(),
     kunjunganHariIni: await db.collection('kunjungan').countDocuments({ tgl_kunjungan: hariIni }),
     menungguBayar: await db.collection('kunjungan').countDocuments({ status_kunjungan: 'menunggu_bayar' }),
+    pengadaanMenunggu: await db.collection('pengadaan').countDocuments({ status_pengadaan: 'menunggu' }),
     pendapatan: pendapatan.length ? pendapatan[0].total : 0,
     transaksiLunas: pendapatan.length ? pendapatan[0].jumlah : 0
   };
@@ -80,6 +80,7 @@ const kunjunganPerDokter = (db) =>
 
 const pengeluaranPerPemasok = (db) =>
   db.collection('pengadaan').aggregate([
+    { $match: { status_pengadaan: 'selesai' } },
     { $lookup: { from: 'detail_pengadaan', localField: 'id_pengadaan', foreignField: 'id_pengadaan', as: 'detail' } },
     { $unwind: '$detail' },
     { $group: { _id: '$id_pemasok', pengadaan: { $addToSet: '$id_pengadaan' },

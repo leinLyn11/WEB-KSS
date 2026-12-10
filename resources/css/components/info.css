@@ -1,0 +1,6 @@
+@layer components {
+  dl.info { @apply grid gap-x-5 gap-y-3 grid-cols-[repeat(auto-fit,minmax(200px,1fr))] m-0; }
+  dl.info .full { @apply col-span-full; }
+  dl.info dt { @apply text-slate-500 text-xs; }
+  dl.info dd { @apply m-0 font-semibold; }
+}
