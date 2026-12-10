@@ -1,0 +1,6 @@
+<%# Logo klinik. include('…/components/ui/brand', { href: '/', size: 'md'|'lg', dark: false }) %>
+<% var _lg = typeof size !== 'undefined' && size === 'lg'; var _dark = typeof dark !== 'undefined' && dark; %>
+<a href="<%= typeof href !== 'undefined' ? href : '/' %>" class="flex items-center gap-2 no-underline">
+  <span class="grid place-items-center <%= _lg ? 'w-10 h-10' : 'w-9 h-9' %> rounded-xl bg-gradient-to-br from-teal to-sky text-white"><span class="material-symbols-rounded">local_hospital</span></span>
+  <span class="font-extrabold leading-tight <%= _dark ? 'text-white text-xl' : 'text-ink' %>">Sehat<% if (_lg && !_dark) { %><br><% } %><span class="<%= _dark ? 'text-teal' : 'text-sky' %>">Sentosa</span></span>
+</a>

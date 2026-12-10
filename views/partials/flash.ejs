@@ -1,0 +1,4 @@
+<%# Pesan sekali tampil (flash). Animasi: resources/js/modules/flash.js %>
+<% if (flash) { %>
+  <div class="alert <%= flash.type %>"><%= flash.msg %></div>
+<% } %>

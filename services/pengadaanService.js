@@ -45,8 +45,9 @@ async function buatPengadaan(db, { idPemasok, items }) {
   return idPengadaan;
 }
 
-async function riwayat(db) {
+async function riwayat(db, filter = {}) {
   return db.collection('pengadaan').aggregate([
+    { $match: filter },
     { $lookup: { from: 'pemasok', localField: 'id_pemasok', foreignField: 'id_pemasok', as: 'pemasok' } },
     { $unwind: { path: '$pemasok', preserveNullAndEmptyArrays: true } },
     { $lookup: { from: 'detail_pengadaan', localField: 'id_pengadaan', foreignField: 'id_pengadaan', as: 'detail' } },

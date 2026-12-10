@@ -1,0 +1,19 @@
+<%- include('../partials/head', { title: 'Pemasok' }) %>
+<div class="page-head"><h1>Riwayat Pengadaan</h1></div>
+<div class="cards">
+  <div class="stat"><span>Pemasok</span><b class="!text-lg"><%= pemasok ? pemasok.nama_pemasok : '-' %></b></div>
+  <div class="stat <%= pemasok && pemasok.status_kontrak === 'aktif' ? 'ok' : 'warn' %>"><span>Status Kontrak</span><b class="!text-lg"><%= pemasok ? pemasok.status_kontrak : '-' %></b></div>
+  <div class="stat"><span>Jumlah Pengadaan</span><b><%= daftar.length %></b></div>
+  <div class="stat ok"><span>Total Nilai</span><b class="!text-lg"><%= fmt.rupiah(total) %></b></div>
+</div>
+<section class="card">
+  <% if (!daftar.length) { %><p class="muted">Belum ada pengadaan dari Anda.</p><% } else { %>
+  <div class="scroll"><table>
+    <thead><tr><th>No</th><th>Tanggal</th><th class="num">Jenis Obat</th><th class="num">Total</th><th></th></tr></thead>
+    <tbody><% daftar.forEach(function (p) { %>
+      <tr><td>#<%= p.id_pengadaan %></td><td><%= fmt.tgl(p.tgl_pengadaan) %></td><td class="num"><%= p.jenis_obat %></td>
+      <td class="num"><%= fmt.rupiah(p.total) %></td><td><a class="btn small" href="/pemasok/pengadaan/<%= p.id_pengadaan %>">Detail</a></td></tr>
+    <% }) %></tbody>
+  </table></div><% } %>
+</section>
+<%- include('../partials/foot') %>

@@ -1,39 +1,13 @@
+<%# Awal dokumen untuk halaman pasien/dokter/admin/pemasok/login. Pasangannya: partials/foot.ejs %>
 <!doctype html>
 <html lang="id">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><%= typeof title !== 'undefined' ? title + ' - ' : '' %>Klinik Sehat Sentosa</title>
-  <link rel="stylesheet" href="/css/style.css">
+  <%- include('layout/assets') %>
 </head>
-<body>
-<header class="topbar">
-  <div class="wrap bar">
-    <a class="brand" href="<%= user ? '/' + user.role : '/' %>"><span class="logo">+</span> Klinik Sehat Sentosa</a>
-    <% if (user) { %>
-    <nav class="menu">
-      <% if (user.role === 'pasien') { %>
-        <a href="/pasien" class="<%= currentPath === '/pasien' ? 'on' : '' %>">Kunjungan Saya</a>
-        <a href="/pasien/buat" class="<%= currentPath === '/pasien/buat' ? 'on' : '' %>">Buat Kunjungan</a>
-      <% } else if (user.role === 'dokter') { %>
-        <a href="/dokter" class="<%= currentPath === '/dokter' ? 'on' : '' %>">Antrian dan Jadwal</a>
-      <% } else { %>
-        <a href="/admin" class="<%= currentPath === '/admin' ? 'on' : '' %>">Dashboard</a>
-        <a href="/admin/kunjungan" class="<%= currentPath === '/admin/kunjungan' ? 'on' : '' %>">Kunjungan</a>
-        <a href="/admin/pengadaan" class="<%= currentPath === '/admin/pengadaan' ? 'on' : '' %>">Pengadaan</a>
-        <a href="/admin/stok" class="<%= currentPath === '/admin/stok' ? 'on' : '' %>">Stok</a>
-        <a href="/admin/laporan" class="<%= currentPath === '/admin/laporan' ? 'on' : '' %>">Laporan</a>
-        <a href="/admin/master/pasien" class="<%= currentPath.indexOf('/admin/master') === 0 ? 'on' : '' %>">Data Master</a>
-      <% } %>
-    </nav>
-    <div class="who">
-      <span><%= user.nama %> <small class="muted">(<%= user.role %>)</small></span>
-      <form method="post" action="/<%= user.role %>/logout"><button class="btn small ghost" type="submit">Keluar</button></form>
-    </div>
-    <% } %>
-  </div>
-</header>
-<main class="wrap">
-<% if (flash) { %>
-  <div class="alert <%= flash.type %>"><%= flash.msg %></div>
-<% } %>
+<body class="bg-snow text-ink font-sans antialiased">
+<%- include('header/topbar') %>
+<main class="max-w-6xl mx-auto px-5 pt-6 pb-12 min-h-[70vh]" data-js="page-anim">
+<%- include('flash') %>

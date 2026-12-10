@@ -1,0 +1,11 @@
+/* Tabel data dan tabel total tagihan */
+@layer components {
+  table { @apply w-full text-sm border-collapse; }
+  th, td { @apply px-3 py-2.5 text-left border-b border-slate-100 align-middle; }
+  th { @apply text-slate-500 font-semibold text-xs uppercase tracking-wide bg-snow; }
+  .num { @apply text-right whitespace-nowrap; }
+  td.act { @apply whitespace-nowrap; }
+  td.act form { @apply inline; }
+  table.total td { @apply border-0 py-1; }
+  table.total tr.grand td { @apply font-bold text-base border-t-2 border-slate-200; }
+}

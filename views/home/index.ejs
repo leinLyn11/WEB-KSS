@@ -1,0 +1,24 @@
+<%# Home publik (untuk semua orang; login hanya pasien). Tiap bagian ada di folder sections/. %>
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= k.klinik.nama %> - <%= k.klinik.tagline %></title>
+  <%- include('../partials/layout/assets') %>
+</head>
+<body class="bg-white text-ink font-sans antialiased">
+  <%- include('sections/navbar') %>
+  <main>
+    <%- include('sections/hero') %>
+    <%- include('sections/keunggulan') %>
+    <%- include('sections/tentang') %>
+    <%- include('sections/layanan') %>
+    <%- include('sections/dokter') %>
+    <%- include('sections/testimoni') %>
+    <%- include('sections/kontak') %>
+  </main>
+  <%- include('sections/footer') %>
+  <%- include('../partials/layout/scripts') %>
+</body>
+</html>

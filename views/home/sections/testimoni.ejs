@@ -1,0 +1,15 @@
+<%# Testimoni. Isi: lib/konten.js (testimoni) %>
+<section id="testimoni" class="py-20 bg-gradient-to-b from-mint/40 to-snow">
+  <div class="max-w-6xl mx-auto px-5">
+    <%- include('../../components/ui/section-title', { awal: 'Apa Kata', akhir: 'Pasien', warna: 'teal', akhirBerwarna: true }) %>
+    <div data-js="stagger" class="grid md:grid-cols-3 gap-6 mt-12">
+      <% k.testimoni.forEach(function (t) { %>
+      <figure class="bg-white rounded-2xl p-6 shadow-soft">
+        <div class="text-amber-400"><% for (var i = 0; i < 5; i++) { %><span class="material-symbols-rounded <%= i < t.bintang ? 'star-on' : 'star-off' %>">star</span><% } %></div>
+        <blockquote class="mt-3 text-slate-600 leading-relaxed">“<%= t.isi %>”</blockquote>
+        <figcaption class="mt-4 font-semibold text-sky-dark"><%= t.nama %></figcaption>
+      </figure>
+      <% }) %>
+    </div>
+  </div>
+</section>

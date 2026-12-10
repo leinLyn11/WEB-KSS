@@ -1,0 +1,18 @@
+<%# Tentang kami, visi, misi %>
+<section id="tentang" class="py-20">
+  <div class="max-w-6xl mx-auto px-5 grid lg:grid-cols-2 gap-12 items-center">
+    <div data-js="reveal" data-reveal="left" class="grid grid-cols-2 gap-5">
+      <%- include('../../components/ui/photo', { src: foto.tentang1, alt: 'Gedung klinik', ikon: 'apartment', kelas: 'aspect-[3/4] rounded-3xl' }) %>
+      <%- include('../../components/ui/photo', { src: foto.tentang2, alt: 'Resepsionis klinik', ikon: 'support_agent', kelas: 'aspect-[3/4] rounded-3xl mt-12', gradien: 'from-mint to-teal' }) %>
+    </div>
+    <div data-js="reveal" data-reveal="right">
+      <%- include('../../components/ui/eyebrow', { teks: 'Tentang Kami' }) %>
+      <h2 class="!text-4xl !font-semibold mt-3 leading-tight">Sehat Sentosa Selalu Siap Melayani Anda</h2>
+      <p class="mt-5 text-slate-600 leading-relaxed">Kami hadir memberikan pelayanan kesehatan yang menyeluruh, profesional, dan penuh kepedulian. Pemeriksaan, diagnosa, resep, hingga pembayaran tercatat rapi dalam satu sistem.</p>
+      <div class="grid sm:grid-cols-2 gap-6 mt-8">
+        <div><%- include('../../components/ui/icon-circle', { ikon: 'stethoscope', warna: 'soft' }) %><h3 class="!text-xl">Visi Kami</h3><p class="text-slate-600">Menjadi pilihan utama pelayanan kesehatan yang terpercaya bagi masyarakat.</p></div>
+        <div><%- include('../../components/ui/icon-circle', { ikon: 'home_health', warna: 'soft' }) %><h3 class="!text-xl">Misi Kami</h3><p class="text-slate-600">Memberikan layanan yang berfokus pada pasien, profesional, dan didukung SDM kompeten.</p></div>
+      </div>
+    </div>
+  </div>
+</section>

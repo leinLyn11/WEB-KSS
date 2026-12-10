@@ -2,6 +2,6 @@
 <section class="card center">
   <h1><%= kode %></h1>
   <p><%= pesan %></p>
-  <a class="btn" href="/">Kembali ke beranda</a>
+  <a class="btn" href="<%= typeof user !== 'undefined' && user && user.role !== 'pasien' ? '/' + user.role : '/' %>">Kembali</a>
 </section>
 <%- include('partials/foot') %>

@@ -1,0 +1,23 @@
+<%# Slider dokter dari collection dokter. Perilaku: modules/doctor-slider.js %>
+<section id="dokter" class="py-20">
+  <div class="max-w-6xl mx-auto px-5">
+    <%- include('../../components/ui/section-title', { awal: 'Dokter Terbaik', akhir: 'Siap Melayani Anda', warna: 'sky', subjudul: 'Tenaga profesional yang berdedikasi demi kesehatan dan kenyamanan Anda.' }) %>
+    <div data-js="doctor-slider" class="relative mt-12">
+      <div class="overflow-hidden"><div data-track class="flex gap-6">
+        <% dokter.forEach(function (d) { %>
+        <div class="dokter-card shrink-0 w-[240px]">
+          <div class="h-[240px] rounded-2xl bg-gradient-to-b from-teal to-mint grid place-items-center">
+            <span class="material-symbols-rounded text-white !text-[120px]">person</span>
+          </div>
+          <h3 class="!text-base text-teal-dark"><%= d.nama_dokter %></h3>
+          <p class="text-sm text-slate-500 -mt-1"><%= d.nama_poli %></p>
+        </div>
+        <% }) %>
+      </div></div>
+      <% if (dokter.length > 1) { %>
+      <button data-prev class="absolute left-0 top-[120px] -translate-x-1/2 -translate-y-1/2 grid place-items-center w-11 h-11 rounded-full bg-white shadow-soft text-sky" aria-label="Sebelumnya"><span class="material-symbols-rounded">chevron_left</span></button>
+      <button data-next class="absolute right-0 top-[120px] translate-x-1/2 -translate-y-1/2 grid place-items-center w-11 h-11 rounded-full bg-white shadow-soft text-sky" aria-label="Berikutnya"><span class="material-symbols-rounded">chevron_right</span></button>
+      <% } %>
+    </div>
+  </div>
+</section>

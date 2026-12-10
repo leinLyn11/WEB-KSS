@@ -1,0 +1,5 @@
+/* Halaman login dan daftar */
+@layer components {
+  .auth { @apply grid gap-5 md:grid-cols-2 max-w-4xl mx-auto items-start; }
+  .demo td { @apply border-0 p-1; }
+}

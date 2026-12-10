@@ -6,8 +6,8 @@ const { UserError, parseTgl, wrap, flash, aksi } = require('../lib/helpers');
 const { homeFor } = require('../middleware/auth');
 
 const router = express.Router();
-const ROLES = ['pasien', 'dokter', 'admin'];
-const NAMA = { pasien: 'Pasien', dokter: 'Dokter', admin: 'Admin' };
+const ROLES = ['pasien', 'dokter', 'admin', 'pemasok'];
+const NAMA = { pasien: 'Pasien', dokter: 'Dokter', admin: 'Admin', pemasok: 'Pemasok' };
 
 async function namaTampil(db, p) {
   if (p.role === 'pasien' && p.id_pasien != null) {
@@ -17,6 +17,10 @@ async function namaTampil(db, p) {
   if (p.role === 'dokter' && p.id_dokter != null) {
     const x = await db.collection('dokter').findOne({ id_dokter: p.id_dokter });
     return x ? x.nama_dokter : p.username;
+  }
+  if (p.role === 'pemasok' && p.id_pemasok != null) {
+    const x = await db.collection('pemasok').findOne({ id_pemasok: p.id_pemasok });
+    return x ? x.nama_pemasok : p.username;
   }
   return 'Administrator';
 }
@@ -38,9 +42,8 @@ function cekRole(req, res, next) {
   next();
 }
 
-// halaman awal: pilih masuk sebagai siapa
-router.get('/', (req, res) => res.render('auth/pilih'));
-router.get('/login', (req, res) => res.redirect('/'));
+// home ada di routes/home.js; /login polos diarahkan ke login pasien
+router.get('/login', (req, res) => res.redirect('/login/pasien'));
 
 router.get('/login/:role', cekRole, (req, res) => {
   if (req.akun) return res.redirect(homeFor(req.akun));

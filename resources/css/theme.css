@@ -1,0 +1,14 @@
+/* Tema: palet Color Hunt #F8FCFB #C9FDD7 #79D1C3 #6892D5.
+   Setiap --color-x otomatis jadi class bg-x, text-x, border-x, from-x, dst. */
+@theme {
+  --color-snow: #F8FCFB;
+  --color-mint: #C9FDD7;
+  --color-teal: #79D1C3;
+  --color-teal-dark: #4FAF9F;
+  --color-sky: #6892D5;
+  --color-sky-dark: #4F78BC;
+  --color-ink: #1E293B;
+
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --shadow-soft: 0 10px 30px -12px rgb(104 146 213 / .25);
+}
