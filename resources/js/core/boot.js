@@ -11,11 +11,20 @@ export function registerGlobal(init) {
   globals.push(init);
 }
 
+// Satu modul yang error tidak boleh menghentikan modul lain. Jika ada yang error, class "js"
+// dilepas supaya elemen yang disembunyikan CSS untuk animasi tampil kembali.
+function aman(fn) {
+  try { fn(); } catch (e) {
+    console.error(e);
+    document.documentElement.classList.remove('js');
+  }
+}
+
 export function bootAll(root = document) {
-  globals.forEach((init) => init(root));
+  globals.forEach((init) => aman(() => init(root)));
   root.querySelectorAll('[data-js]').forEach((el) => {
     el.dataset.js.split(' ').forEach((name) => {
-      if (registry[name]) registry[name](el);
+      if (registry[name]) aman(() => registry[name](el));
     });
   });
 }

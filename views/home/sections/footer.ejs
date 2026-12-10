@@ -12,7 +12,7 @@
       </div>
     </div>
     <div><h3 class="!text-xl !text-teal pb-3 border-b border-slate-600">Menu</h3>
-      <% [['#beranda','Beranda'],['#layanan','Layanan'],['#dokter','Dokter'],['#testimoni','Testimoni'],['#kontak','Kontak']].forEach(function (n) { %><a href="<%= n[0] %>" class="block mt-3 !text-slate-200 no-underline hover:!text-teal"><%= n[1] %></a><% }) %></div>
+      <% [['#beranda','Beranda'],['#layanan','Layanan'],['#dokter','Dokter'],['#kontak','Kontak']].forEach(function (n) { %><a href="<%= n[0] %>" class="block mt-3 !text-slate-200 no-underline hover:!text-teal"><%= n[1] %></a><% }) %></div>
     <div><h3 class="!text-xl !text-teal pb-3 border-b border-slate-600">Layanan Kami</h3>
       <% poli.forEach(function (p) { %><a href="#layanan" class="block mt-3 !text-slate-200 no-underline hover:!text-teal"><%= p.nama_poli %></a><% }) %></div>
   </div>

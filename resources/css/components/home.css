@@ -1,4 +1,2 @@
 /* Khusus halaman home publik */
 section[id] { scroll-margin-top: 80px; }
-.star-on { font-variation-settings: 'FILL' 1; }
-.star-off { font-variation-settings: 'FILL' 0; }

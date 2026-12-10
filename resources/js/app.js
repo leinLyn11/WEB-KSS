@@ -12,8 +12,6 @@ import counter from './modules/counter';
 import reveal from './modules/reveal';
 import stagger from './modules/stagger';
 import doctorSlider from './modules/doctor-slider';
-import pageAnim from './modules/page-anim';
-import flash from './modules/flash';
 import dynamicRows from './modules/dynamic-rows';
 import costEstimate from './modules/cost-estimate';
 import visitForm from './modules/visit-form';
@@ -25,11 +23,11 @@ register('counter', counter);
 register('reveal', reveal);
 register('stagger', stagger);
 register('doctor-slider', doctorSlider);
-register('page-anim', pageAnim);
 
-registerGlobal(flash);
 registerGlobal(costEstimate);
 registerGlobal(dynamicRows);
 registerGlobal(visitForm);
 
-document.addEventListener('DOMContentLoaded', () => bootAll());
+// Animasi masuk halaman (page-anim), pesan flash, dan batang grafik kini memakai CSS (base.css).
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => bootAll());
+else bootAll();
