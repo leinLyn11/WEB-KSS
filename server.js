@@ -15,10 +15,8 @@ app.set('views', path.join(__dirname, 'views'));
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
-app.locals.fmt = helpers;                      // fungsi format tersedia di semua tampilan
+app.locals.fmt = helpers;                 
 
-// Satu sesi dan satu cookie. Tiap peran (pasien, dokter, admin) punya "guard" sendiri di dalam
-// sesi itu (req.session.guards), jadi ketiganya bisa login bersamaan di satu browser.
 app.use(session({
   name: 'klinik_sid',
   secret: SECRET,
@@ -28,7 +26,7 @@ app.use(session({
 }));
 app.use(tentukanGuard);
 
-// data untuk tampilan: akun peran yang sedang dipakai dan pesan sekali tampil milik peran itu
+
 app.use((req, res, next) => {
   res.locals.user = req.akun || null;
   res.locals.flash = null;
@@ -51,7 +49,7 @@ app.use('/', require('./routes/auth'));
 app.use((req, res) => {
   res.status(404).render('error', { kode: 404, pesan: 'Halaman tidak ditemukan.' });
 });
-// eslint-disable-next-line no-unused-vars
+
 app.use((err, req, res, next) => {
   console.error(err);
   res.status(500).render('error', { kode: 500, pesan: 'Terjadi kesalahan pada server: ' + err.message });
