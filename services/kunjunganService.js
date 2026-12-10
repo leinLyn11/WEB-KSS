@@ -13,13 +13,18 @@ async function dokterByPoli(db, idPoli) {
   return db.collection('dokter').find({ id_poli: Number(idPoli) }).sort({ nama_dokter: 1 }).toArray();
 }
 
+// Aturan sistem: satu dokter hanya punya satu jadwal per hari, jadi kunjungan milik sebuah jadwal
+// adalah kunjungan dengan id_dokter dan tgl_kunjungan yang sama dengan jadwal itu (FK gabungan).
+const kunjunganJadwal = (db, jadwal) =>
+  db.collection('kunjungan').countDocuments({ id_dokter: jadwal.id_dokter, tgl_kunjungan: jadwal.tgl_praktik });
+
 // jadwal mendatang seorang dokter beserta sisa kuotanya
 async function jadwalTersedia(db, idDokter) {
   const jadwal = await db.collection('jadwal_praktik')
     .find({ id_dokter: Number(idDokter), tgl_praktik: { $gte: todayUTC() } })
     .sort({ tgl_praktik: 1 }).toArray();
   for (const j of jadwal) {
-    j.terpakai = await db.collection('kunjungan').countDocuments({ id_jadwal: j.id_jadwal });
+    j.terpakai = await kunjunganJadwal(db, j);
     j.sisa = Math.max(0, (j.kuota || 0) - j.terpakai);
   }
   return jadwal;
@@ -48,7 +53,7 @@ async function buatKunjungan(db, { idPasien, idDokter, idJadwal, keluhan }) {
   const jadwal = await db.collection('jadwal_praktik').findOne({ id_jadwal: Number(idJadwal) });
   if (!jadwal || jadwal.id_dokter !== Number(idDokter)) throw new UserError('Jadwal tidak valid untuk dokter yang dipilih.');
   if (jadwal.tgl_praktik < todayUTC()) throw new UserError('Jadwal sudah lewat.');
-  const terpakai = await db.collection('kunjungan').countDocuments({ id_jadwal: jadwal.id_jadwal });
+  const terpakai = await kunjunganJadwal(db, jadwal);
   if (terpakai >= (jadwal.kuota || 0)) throw new UserError('Kuota pada jadwal ini sudah penuh.');
   const dobel = await db.collection('kunjungan').findOne({
     id_pasien: idPasien, id_dokter: jadwal.id_dokter, tgl_kunjungan: jadwal.tgl_praktik, status_kunjungan: { $ne: 'selesai' }
@@ -56,7 +61,7 @@ async function buatKunjungan(db, { idPasien, idDokter, idJadwal, keluhan }) {
   if (dobel) throw new UserError('Anda sudah punya kunjungan ke dokter ini pada tanggal tersebut.');
   const id = await nextId(db, 'kunjungan', 'id_kunjungan');
   await db.collection('kunjungan').insertOne({
-    id_kunjungan: id, id_pasien: idPasien, id_dokter: jadwal.id_dokter, id_jadwal: jadwal.id_jadwal, tgl_kunjungan: jadwal.tgl_praktik,
+    id_kunjungan: id, id_pasien: idPasien, id_dokter: jadwal.id_dokter, tgl_kunjungan: jadwal.tgl_praktik,
     no_antrian: terpakai + 1, keluhan, status_kunjungan: 'menunggu'
   });
   return id;
@@ -200,6 +205,6 @@ async function detail(db, idKunjungan) {
 }
 
 module.exports = {
-  ID_KLINIK, METODE, daftarPoli, dokterByPoli, jadwalTersedia, daftarKunjungan,
+  ID_KLINIK, METODE, daftarPoli, dokterByPoli, jadwalTersedia, kunjunganJadwal, daftarKunjungan,
   buatKunjungan, mulaiPeriksa, simpanPemeriksaan, bayar, selesaikan, detail
 };
