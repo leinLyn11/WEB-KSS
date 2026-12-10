@@ -4,6 +4,7 @@ const { nextId } = require('../lib/ids');
 
 const ID_KLINIK = 1;
 const METODE = ['tunai', 'qris', 'transfer'];
+const PENYAKIT_BARU = '__baru__';   // nilai dropdown "+ Penyakit baru" di form pemeriksaan
 
 async function daftarPoli(db) {
   return db.collection('poli').find().sort({ id_poli: 1 }).toArray();
@@ -81,15 +82,30 @@ async function simpanPemeriksaan(db, { idKunjungan, idDokter, diagnosa, resep, b
   if (k.status_kunjungan !== 'diperiksa') throw new UserError('Kunjungan harus berstatus diperiksa.');
   if (await db.collection('pembayaran').findOne({ id_kunjungan: k.id_kunjungan })) throw new UserError('Pemeriksaan ini sudah disimpan.');
 
-  // --- diagnosa
+  // --- diagnosa (boleh memilih penyakit yang ada atau menambah penyakit baru)
   const dx = [];
+  const baruDalamForm = new Map();   // nama (huruf kecil) -> penyakit baru yang akan dibuat, agar tidak dobel dalam satu form
   for (const d of diagnosa) {
     if (!d.id_penyakit) continue;
-    const penyakit = await db.collection('penyakit').findOne({ id_penyakit: Number(d.id_penyakit) });
-    if (!penyakit) throw new UserError('Penyakit tidak valid.');
     const tindakan = (d.tindakan || '').trim();
     if (tindakan.length > 100) throw new UserError('Tindakan maksimal 100 karakter.');
-    dx.push({ id_penyakit: penyakit.id_penyakit, tindakan });
+    if (d.id_penyakit === PENYAKIT_BARU) {
+      const nama = (d.nama_baru || '').trim().replace(/\s+/g, ' ');
+      const jenis = (d.jenis_baru || '').trim();
+      if (!nama) throw new UserError('Nama penyakit baru wajib diisi.');
+      if (nama.length > 50) throw new UserError('Nama penyakit maksimal 50 karakter.');
+      if (jenis.length > 50) throw new UserError('Jenis penyakit maksimal 50 karakter.');
+      // nama yang sama (tanpa membedakan huruf besar-kecil) memakai penyakit yang sudah ada
+      const ada = await db.collection('penyakit').findOne({ nama_penyakit: nama }, { collation: { locale: 'en', strength: 2 } });
+      if (ada) { dx.push({ id_penyakit: ada.id_penyakit, tindakan }); continue; }
+      const kunci = nama.toLowerCase();
+      if (!baruDalamForm.has(kunci)) baruDalamForm.set(kunci, { nama_penyakit: nama, jenis_penyakit: jenis });
+      dx.push({ baruKunci: kunci, tindakan });
+    } else {
+      const penyakit = await db.collection('penyakit').findOne({ id_penyakit: Number(d.id_penyakit) });
+      if (!penyakit) throw new UserError('Penyakit tidak valid.');
+      dx.push({ id_penyakit: penyakit.id_penyakit, tindakan });
+    }
   }
   if (!dx.length) throw new UserError('Minimal satu diagnosa harus dipilih.');
 
@@ -122,7 +138,15 @@ async function simpanPemeriksaan(db, { idKunjungan, idDokter, diagnosa, resep, b
   const jasa = (biayaJasa === undefined || biayaJasa === '' || biayaJasa === null) ? ((poli && poli.tarif_jasa) || 0) : Number(biayaJasa);
   if (!(jasa >= 0)) throw new UserError('Biaya jasa tidak valid.');
 
-  // --- simpan
+  // --- simpan (penyakit baru dibuat di sini, setelah semua validasi lolos)
+  if (baruDalamForm.size) {
+    let idPenyakit = await nextId(db, 'penyakit', 'id_penyakit');
+    for (const p of baruDalamForm.values()) {
+      p.id_penyakit = idPenyakit++;
+      await db.collection('penyakit').insertOne({ id_penyakit: p.id_penyakit, nama_penyakit: p.nama_penyakit, jenis_penyakit: p.jenis_penyakit });
+    }
+    for (const d of dx) if (d.baruKunci) d.id_penyakit = baruDalamForm.get(d.baruKunci).id_penyakit;
+  }
   let idDx = await nextId(db, 'diagnosa', 'id_diagnosa');
   await db.collection('diagnosa').insertMany(dx.map((d) => ({
     id_diagnosa: idDx++, id_kunjungan: k.id_kunjungan, id_penyakit: d.id_penyakit, tindakan: d.tindakan
@@ -205,6 +229,6 @@ async function detail(db, idKunjungan) {
 }
 
 module.exports = {
-  ID_KLINIK, METODE, daftarPoli, dokterByPoli, jadwalTersedia, kunjunganJadwal, daftarKunjungan,
+  ID_KLINIK, METODE, PENYAKIT_BARU, daftarPoli, dokterByPoli, jadwalTersedia, kunjunganJadwal, daftarKunjungan,
   buatKunjungan, mulaiPeriksa, simpanPemeriksaan, bayar, selesaikan, detail
 };

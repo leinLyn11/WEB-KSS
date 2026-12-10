@@ -1,7 +1,9 @@
 <%- include('../partials/head', { title: 'Detail Pengadaan' }) %>
 <div class="page-head"><h1>Pengadaan #<%= p.id_pengadaan %></h1><a class="btn ghost" href="/pemasok">Kembali</a></div>
 <section class="card">
-  <p class="muted">Tanggal: <%= fmt.tgl(p.tgl_pengadaan) %></p>
+  <p class="muted">Tanggal permintaan: <%= fmt.tgl(p.tgl_pengadaan) %>
+    | Status: <span class="badge <%= fmt.statusClass(p.status_pengadaan) %>"><%= fmt.statusLabel(p.status_pengadaan) %></span>
+    <% if (p.status_pengadaan === 'selesai') { %>| Diterima: <%= fmt.tgl(p.tgl_terima) %><% } %></p>
   <div class="scroll"><table>
     <thead><tr><th>Obat</th><th class="num">Jumlah</th><th class="num">Harga Satuan</th><th class="num">Subtotal</th></tr></thead>
     <tbody><% var t = 0; detail.forEach(function (d) { t += d.subtotal; %>
@@ -9,5 +11,11 @@
     <% }) %></tbody>
   </table></div>
   <table class="total mt-3"><tr class="grand"><td>Total</td><td class="num"><%= fmt.rupiah(t) %></td></tr></table>
+  <% if (p.status_pengadaan === 'menunggu') { %>
+  <div class="flex gap-2 mt-3">
+    <form method="post" action="/pemasok/pengadaan/<%= p.id_pengadaan %>/setujui"><button class="btn" type="submit">Setujui</button></form>
+    <form method="post" action="/pemasok/pengadaan/<%= p.id_pengadaan %>/tolak" onsubmit="return confirm('Tolak permintaan ini?')"><button class="btn danger" type="submit">Tolak</button></form>
+  </div>
+  <% } %>
 </section>
 <%- include('../partials/foot') %>
