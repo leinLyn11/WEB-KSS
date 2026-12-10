@@ -50,7 +50,7 @@ Atur lewat environment variable bila perlu:
 | `MONGO_URI` | `mongodb://localhost:27017` |
 | `DB_NAME` | `klinik_sehat_sentosa` |
 | `PORT` | `3000` |
-| `SESSION_SECRET` | nilai bawaan di `server.js` (ganti saat dipakai sungguhan) |
+| `SESSION_SECRET` | nilai bawaan di `server.js` |
 
 ## Saat mengubah tampilan
 
