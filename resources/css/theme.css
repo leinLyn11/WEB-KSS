@@ -6,7 +6,8 @@
   --color-sky: #6892D5;
   --color-sky-dark: #4F78BC;
   --color-ink: #1E293B;
+  --color-cream: #FFE2E2;
 
-  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-sans: 'Oswald', system-ui, sans-serif;
   --shadow-soft: 0 10px 30px -12px rgb(104 146 213 / .25);
 }

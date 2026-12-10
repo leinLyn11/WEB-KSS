@@ -1,3 +1,11 @@
+@font-face {
+  font-family: 'Oswald';
+  src: url('/fonts/Oswald-VariableFont_wght.ttf') format('truetype');
+  font-weight: 200 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 @layer base {
   html { scrollbar-gutter: stable; }
   html.smooth { scroll-behavior: smooth; }
