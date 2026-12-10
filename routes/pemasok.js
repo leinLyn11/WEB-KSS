@@ -1,8 +1,7 @@
-// Halaman pemasok: hanya lewat URL /pemasok (tidak ditautkan dari home), wajib login peran pemasok.
 const express = require('express');
 const { getDb } = require('../config/db');
 const { requireRole, logout } = require('../middleware/auth');
-const { wrap } = require('../lib/helpers');
+const { wrap, flash, aksi } = require('../lib/helpers');
 const svc = require('../services/pengadaanService');
 
 const router = express.Router();
@@ -15,8 +14,10 @@ router.get('/', wrap(async (req, res) => {
     db.collection('pemasok').findOne({ id_pemasok: req.akun.id_pemasok }),
     svc.riwayat(db, { id_pemasok: req.akun.id_pemasok })
   ]);
-  const total = daftar.reduce((a, p) => a + (p.total || 0), 0);
-  res.render('pemasok/dashboard', { pemasok, daftar, total });
+  const masuk = daftar.filter((p) => p.status_pengadaan === 'menunggu');
+  const riwayat = daftar.filter((p) => p.status_pengadaan !== 'menunggu');
+  const total = daftar.filter((p) => p.status_pengadaan === 'selesai').reduce((a, p) => a + (p.total || 0), 0);
+  res.render('pemasok/dashboard', { pemasok, masuk, riwayat, total });
 }));
 
 router.get('/pengadaan/:id', wrap(async (req, res) => {
@@ -30,6 +31,22 @@ router.get('/pengadaan/:id', wrap(async (req, res) => {
     { $addFields: { subtotal: { $multiply: ['$jumlah', '$harga_satuan'] } } }
   ]).toArray();
   res.render('pemasok/detail', { p, detail });
+}));
+
+router.post('/pengadaan/:id/setujui', wrap(async (req, res) => {
+  await aksi(req, res, '/pemasok/pengadaan/' + req.params.id, async () => {
+    await svc.setujui(getDb(), req.params.id, req.akun.id_pemasok);
+    flash(req, 'ok', 'Permintaan disetujui. Stok obat klinik sudah bertambah.');
+    res.redirect('/pemasok');
+  });
+}));
+
+router.post('/pengadaan/:id/tolak', wrap(async (req, res) => {
+  await aksi(req, res, '/pemasok/pengadaan/' + req.params.id, async () => {
+    await svc.tolak(getDb(), req.params.id, req.akun.id_pemasok);
+    flash(req, 'ok', 'Permintaan ditolak.');
+    res.redirect('/pemasok');
+  });
 }));
 
 module.exports = router;

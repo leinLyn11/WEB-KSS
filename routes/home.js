@@ -1,4 +1,3 @@
-// Halaman home publik: hanya untuk pasien. Tidak ada tautan ke /admin atau /dokter.
 const express = require('express');
 const { getDb } = require('../config/db');
 const { wrap } = require('../lib/helpers');
@@ -6,7 +5,6 @@ const fs = require('fs');
 const path = require('path');
 const konten = require('../lib/konten');
 
-// cek file gambar di folder public; kalau tidak ada, view memakai ikon cadangan
 const PUBLIC = path.join(__dirname, '..', 'public');
 const ada = (url) => (url && fs.existsSync(path.join(PUBLIC, url)) ? url : null);
 
@@ -21,7 +19,6 @@ router.get('/', wrap(async (req, res) => {
     db.collection('pasien').countDocuments()
   ]);
   const namaPoli = Object.fromEntries(poli.map((p) => [p.id_poli, p.nama_poli]));
-  // nama, alamat, dan telepon diambil dari collection klinik (sesuai PDM); sisanya konten statis
   const k = { ...konten, klinik: { ...konten.klinik,
     ...(klinik ? { nama: klinik.nama_klinik, alamat: klinik.alamat, telp: klinik.no_telp } : {}) } };
   res.render('home/index', {

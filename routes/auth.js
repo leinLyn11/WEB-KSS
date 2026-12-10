@@ -25,7 +25,6 @@ async function namaTampil(db, p) {
   return 'Administrator';
 }
 
-// "guard" per peran: login satu peran mengisi slotnya sendiri di sesi yang sama
 async function masukkan(req, db, p) {
   req.session.guards = req.session.guards || {};
   req.session.guards[p.role] = { id_akun: p.id_akun, username: p.username, role: p.role,
@@ -42,7 +41,6 @@ function cekRole(req, res, next) {
   next();
 }
 
-// home ada di routes/home.js; /login polos diarahkan ke login pasien
 router.get('/login', (req, res) => res.redirect('/login/pasien'));
 
 router.get('/login/:role', cekRole, (req, res) => {

@@ -50,10 +50,11 @@ router.post('/kunjungan/:id/periksa', wrap(async (req, res) => {
   await aksi(req, res, kembali, async () => {
     const b = req.body;
     const penyakit = toArray(b.penyakit), tindakan = toArray(b.tindakan);
+    const namaBaru = toArray(b.nama_baru), jenisBaru = toArray(b.jenis_baru);
     const obat = toArray(b.obat), jumlah = toArray(b.jumlah), aturan = toArray(b.aturan);
     await svc.simpanPemeriksaan(getDb(), {
       idKunjungan: req.params.id, idDokter: req.akun.id_dokter,
-      diagnosa: penyakit.map((p, i) => ({ id_penyakit: p, tindakan: tindakan[i] })),
+      diagnosa: penyakit.map((p, i) => ({ id_penyakit: p, tindakan: tindakan[i], nama_baru: namaBaru[i], jenis_baru: jenisBaru[i] })),
       resep: obat.map((o, i) => ({ id_obat: o, jumlah: jumlah[i], aturan_pakai: aturan[i] })),
       biayaJasa: b.biaya_jasa
     });

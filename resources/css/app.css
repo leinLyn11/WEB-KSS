@@ -1,12 +1,5 @@
-/*
-  Pintu masuk CSS (sama seperti resources/css/app.css di game_store).
-  Tulis gaya di file terpisah lalu import di sini.
-  Urutan: tailwind, tema, dasar, komponen.
-  Hasil build: public/css/app.css  (npm run build:css)
-*/
 @import 'tailwindcss';
 
-/* file yang dipindai Tailwind untuk mencari class */
 @source '../../views';
 @source '../../public/js';
 

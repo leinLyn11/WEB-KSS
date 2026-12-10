@@ -1,4 +1,3 @@
-// Laporan dan dashboard admin: semuanya memakai aggregation pipeline.
 const { todayUTC } = require('../lib/helpers');
 
 const LUNAS = { status_bayar: 'lunas' };
@@ -79,7 +78,6 @@ const kunjunganPerDokter = (db) =>
     { $sort: { kunjungan: -1 } }
   ]).toArray();
 
-// hanya pengadaan yang sudah selesai (disetujui pemasok); yang menunggu atau ditolak tidak dihitung
 const pengeluaranPerPemasok = (db) =>
   db.collection('pengadaan').aggregate([
     { $match: { status_pengadaan: 'selesai' } },

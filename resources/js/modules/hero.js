@@ -1,5 +1,3 @@
-// Animasi pembuka hero: teks ([data-hero-in]) naik bergantian, gambar ([data-hero-img]) masuk dari kanan.
-// Elemen sudah disembunyikan lewat CSS, jadi memakai fromTo.
 import { gsap } from '../core/gsap';
 
 export default function hero(section) {

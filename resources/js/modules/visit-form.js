@@ -1,4 +1,3 @@
-// Form buat kunjungan pasien: pilih poli -> dokter -> jadwal (data dari /pasien/api).
 const ambil = (url) => fetch(url, { credentials: 'same-origin' }).then((r) => r.json());
 const pesan = (teks) => `<p class="muted">${teks}</p>`;
 

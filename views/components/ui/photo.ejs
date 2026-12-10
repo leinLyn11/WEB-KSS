@@ -1,4 +1,3 @@
-<%# Foto dengan cadangan ikon. include('…/components/ui/photo', { src, alt, ikon, kelas, gradien, ukuranIkon }) %>
 <% var _g = typeof gradien !== 'undefined' ? gradien : 'from-teal to-sky'; var _uk = typeof ukuranIkon !== 'undefined' ? ukuranIkon : '!text-8xl'; %>
 <% if (src) { %>
   <img src="<%= src %>" alt="<%= alt %>" loading="lazy" class="<%= kelas %> object-cover w-full">

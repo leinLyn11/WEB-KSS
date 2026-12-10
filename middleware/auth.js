@@ -1,9 +1,5 @@
-// Satu sesi, satu cookie. Di dalam sesi ada tiga "guard" (slot login): pasien, dokter, admin.
-// Guard ditentukan dari alamat (/pasien, /dokter, /admin, /login/:peran), sehingga ketiganya
-// bisa login bersamaan tanpa saling menimpa -- sama seperti guard `web` dan `admin` di Laravel.
 const GUARDS = ['pasien', 'dokter', 'admin', 'pemasok'];
 
-// dipasang setelah session: menentukan req.guard dan req.akun (akun peran yang sedang dipakai)
 function tentukanGuard(req, res, next) {
   const bagian = req.path.split('/');
   let g = null;
@@ -30,7 +26,6 @@ function homeFor(user) {
   return { admin: '/admin', dokter: '/dokter', pasien: '/pasien', pemasok: '/pemasok' }[user.role] || '/';
 }
 
-// keluar dari peran yang sedang dipakai saja (peran lain tetap login)
 function logout(req, res) {
   const g = req.guard;
   if (g && req.session.guards) delete req.session.guards[g];

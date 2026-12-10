@@ -1,4 +1,3 @@
-/* Gaya dasar elemen HTML (judul, tautan, input) dan ikon Material Symbols. */
 @layer base {
   html { scrollbar-gutter: stable; }
   html.smooth { scroll-behavior: smooth; }
@@ -19,12 +18,8 @@
 .page-head { @apply flex flex-wrap items-center justify-between gap-3 mb-4; }
 .scroll { @apply overflow-x-auto; }
 
-/* Kunci kotak ikon: sebelum font Material Symbols termuat, nama ikon (mis. "event_note") tidak lagi
-   melebarkan elemen sehingga layout tidak melompat saat font datang. */
 .material-symbols-rounded { display: inline-block; width: 1em; height: 1em; overflow: hidden; white-space: nowrap; }
 
-/* Animasi masuk halaman dengan CSS murni: jalan sejak paint pertama, jadi tidak ada kedipan
-   "tampil -> hilang -> muncul lagi" seperti saat memakai JS yang baru jalan setelah halaman tampil. */
 @keyframes page-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes alert-in { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
 @keyframes bar-in { from { width: 0; } }
@@ -32,8 +27,6 @@ main[data-js~="page-anim"] { animation: page-in .3s ease-out both; }
 main[data-js~="page-anim"] .alert { animation: alert-in .4s ease-out both; }
 main[data-js~="page-anim"] .track i { animation: bar-in .9s cubic-bezier(.215, .61, .355, 1) .2s both; }
 
-/* Elemen animasi GSAP disembunyikan sejak CSS dimuat (class "js" dipasang di <head>),
-   supaya tidak tampil dulu lalu tiba-tiba hilang ketika JS baru jalan. */
 .js [data-js~="reveal"],
 .js [data-js~="stagger"] > *,
 .js [data-js~="doctor-slider"] [data-track] > *,

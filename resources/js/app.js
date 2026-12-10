@@ -1,7 +1,3 @@
-// Pintu masuk JS (pola sama dengan game_store). Satu modul = satu file di ./modules.
-// Modul "elemen" dipasang ke elemen ber-atribut data-js="nama".
-// Modul "global" selalu dijalankan sekali per halaman (dipakai form lama yang tidak memakai data-js).
-// Hasil build: public/js/app.js  (npm run build:js)
 import { register, registerGlobal, bootAll } from './core/boot';
 import './core/gsap';
 
@@ -28,6 +24,5 @@ registerGlobal(costEstimate);
 registerGlobal(dynamicRows);
 registerGlobal(visitForm);
 
-// Animasi masuk halaman (page-anim), pesan flash, dan batang grafik kini memakai CSS (base.css).
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => bootAll());
 else bootAll();

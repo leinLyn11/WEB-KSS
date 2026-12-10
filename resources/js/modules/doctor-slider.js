@@ -1,9 +1,7 @@
-// Slider dokter: geser otomatis tiap 4 detik, tombol prev/next.
-// HTML: <div data-js="doctor-slider"> [data-track] (berisi .dokter-card) [data-prev] [data-next]
 import { gsap, masuk } from '../core/gsap';
 
-const JEDA = 4;   // detik antar geser otomatis
-const GAP = 24;   // jarak antar kartu (px), samakan dengan class gap-6
+const JEDA = 4;
+const GAP = 24;
 
 export default function doctorSlider(root) {
   const track = root.querySelector('[data-track]');

@@ -1,4 +1,3 @@
-// Data JSON untuk dropdown berantai pada form buat kunjungan (dipasang di /pasien/api).
 const express = require('express');
 const { getDb } = require('../config/db');
 const { wrap, tglInput, tgl } = require('../lib/helpers');

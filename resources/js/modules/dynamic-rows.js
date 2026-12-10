@@ -1,5 +1,3 @@
-// Tombol tambah/hapus baris (diagnosa, resep, pengadaan).
-// HTML: <button data-add="tpl-id" data-target="rows-id">  dan  <button data-remove> di dalam .row-item
 import { hitung } from './cost-estimate';
 
 function tambahBaris(tplId, targetId) {
@@ -10,7 +8,23 @@ function tambahBaris(tplId, targetId) {
   hitung();
 }
 
+function aturPenyakitBaru(sel) {
+  const row = sel.closest('.row-item');
+  const box = row && row.querySelector('.dx-baru');
+  if (!box) return;
+  const baru = sel.value === '__baru__';
+  box.hidden = !baru;
+  const nama = box.querySelector('.dx-nama');
+  if (nama) nama.required = baru;
+  if (baru && nama) nama.focus();
+  if (!baru) box.querySelectorAll('input').forEach((i) => { i.value = ''; });
+}
+
 export default function dynamicRows() {
+  document.addEventListener('change', (e) => {
+    if (e.target.classList && e.target.classList.contains('dx-sel')) aturPenyakitBaru(e.target);
+  });
+
   document.addEventListener('click', (e) => {
     const add = e.target.closest('[data-add]');
     if (add) {
@@ -26,7 +40,6 @@ export default function dynamicRows() {
     }
   });
 
-  // baris awal
   if (document.getElementById('dx-rows')) tambahBaris('tpl-dx', 'dx-rows');
   if (document.getElementById('pg-rows')) tambahBaris('tpl-pg', 'pg-rows');
 }

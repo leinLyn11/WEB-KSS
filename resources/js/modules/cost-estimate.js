@@ -1,4 +1,3 @@
-// Estimasi biaya: resep dokter (#est-obat, #est-total) dan pengadaan admin (#est-pg).
 export const rupiah = (n) => `Rp ${Number(n || 0).toLocaleString('id-ID')}`;
 
 export function hitung() {

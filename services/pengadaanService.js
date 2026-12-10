@@ -1,20 +1,14 @@
-// Pengadaan obat lewat tiket ke pemasok:
-//   admin membuat permintaan (status menunggu, stok belum berubah)
-//   -> pemasok menyetujui (status selesai, stok bertambah, tgl_terima diisi) atau menolak (status ditolak).
-// Alurnya mirip kunjungan dokter dan pasien.
 const { UserError, todayUTC } = require('../lib/helpers');
 const { nextId } = require('../lib/ids');
 
 const ID_KLINIK = 1;
 const STATUS = ['menunggu', 'selesai', 'ditolak'];
 
-// Admin membuat permintaan: hanya mencatat pengadaan + detailnya, stok TIDAK berubah.
 async function buatPermintaan(db, { idPemasok, items }) {
   const pemasok = await db.collection('pemasok').findOne({ id_pemasok: Number(idPemasok) });
   if (!pemasok) throw new UserError('Pilih pemasok.');
   if (pemasok.status_kontrak !== 'aktif') throw new UserError('Pemasok ini tidak aktif, pilih pemasok lain.');
 
-  // gabungkan obat yang sama agar unik per pengadaan
   const gabung = new Map();
   for (const it of items) {
     if (!it.id_obat) continue;
@@ -44,8 +38,6 @@ async function buatPermintaan(db, { idPemasok, items }) {
   return idPengadaan;
 }
 
-// Pemasok menyetujui: status diubah DULU (dengan syarat masih menunggu), baru stok bertambah.
-// Dengan begitu klik ganda tidak bisa menambah stok dua kali (pola sama dengan mulaiPeriksa).
 async function setujui(db, idPengadaan, idPemasok) {
   const r = await db.collection('pengadaan').updateOne(
     { id_pengadaan: Number(idPengadaan), id_pemasok: idPemasok, status_pengadaan: 'menunggu' },
@@ -55,7 +47,6 @@ async function setujui(db, idPengadaan, idPemasok) {
   const details = await db.collection('detail_pengadaan').find({ id_pengadaan: Number(idPengadaan) }).toArray();
   let idStok = await nextId(db, 'stok_obat', 'id_stok');
   for (const d of details) {
-    // baris stok dibuat bila belum ada
     const s = await db.collection('stok_obat').updateOne(
       { id_klinik: ID_KLINIK, id_obat: d.id_obat },
       { $inc: { stok: d.jumlah }, $setOnInsert: { id_stok: idStok } },
@@ -64,7 +55,6 @@ async function setujui(db, idPengadaan, idPemasok) {
   }
 }
 
-// Pemasok menolak: hanya mengubah status, stok tidak berubah.
 async function tolak(db, idPengadaan, idPemasok) {
   const r = await db.collection('pengadaan').updateOne(
     { id_pengadaan: Number(idPengadaan), id_pemasok: idPemasok, status_pengadaan: 'menunggu' },
@@ -72,7 +62,6 @@ async function tolak(db, idPengadaan, idPemasok) {
   if (r.matchedCount === 0) throw new UserError('Permintaan tidak dapat ditolak (sudah diproses atau tidak ditemukan).');
 }
 
-// Admin membatalkan permintaan yang masih menunggu (data permintaan dihapus; belum ada efek ke stok).
 async function batalkan(db, idPengadaan) {
   const id = Number(idPengadaan);
   const r = await db.collection('pengadaan').deleteOne({ id_pengadaan: id, status_pengadaan: 'menunggu' });
@@ -80,7 +69,6 @@ async function batalkan(db, idPengadaan) {
   await db.collection('detail_pengadaan').deleteMany({ id_pengadaan: id });
 }
 
-// Data lama (sebelum ada kolom status) dianggap sudah selesai. Aman dijalankan berulang.
 async function migrasiDataLama(db) {
   const r = await db.collection('pengadaan').updateMany(
     { status_pengadaan: { $exists: false } },

@@ -1,4 +1,3 @@
-// Anak-anak elemen muncul bergantian saat di-scroll. HTML: <div data-js="stagger"> kartu... </div>
 import { masuk } from '../core/gsap';
 
 export default function stagger(wrap) {

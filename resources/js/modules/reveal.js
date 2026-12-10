@@ -1,4 +1,3 @@
-// Elemen muncul saat di-scroll. HTML: <div data-js="reveal" data-reveal="left|right"> (kosong = dari bawah)
 import { masuk } from '../core/gsap';
 
 export default function reveal(el) {

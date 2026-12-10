@@ -1,4 +1,3 @@
-// Angka berjalan dari 0 ke nilai target. HTML: <b data-js="counter" data-count="120">0</b>
 import { gsap } from '../core/gsap';
 
 export default function counter(el) {

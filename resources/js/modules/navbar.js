@@ -1,5 +1,3 @@
-// Navbar home: tombol menu mobile dan bayangan saat halaman di-scroll.
-// HTML: <header data-js="navbar"> ... [data-menu-btn] ... [data-menu-mobile]
 import { gsap, ScrollTrigger } from '../core/gsap';
 
 export default function navbar(header) {

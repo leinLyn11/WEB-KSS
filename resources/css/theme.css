@@ -1,5 +1,3 @@
-/* Tema: palet Color Hunt #F8FCFB #C9FDD7 #79D1C3 #6892D5.
-   Setiap --color-x otomatis jadi class bg-x, text-x, border-x, from-x, dst. */
 @theme {
   --color-snow: #F8FCFB;
   --color-mint: #C9FDD7;
