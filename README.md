@@ -28,7 +28,7 @@ Aplikasi web klinik untuk pasien, dokter, admin, dan pemasok.
    use klinik_sehat_sentosa
    db.dropDatabase()
    ```
-   Seeder mengisi 17 collection utama. Query contoh di dalamnya juga membuat `arsip_pasien` dan `kunjungan_detail`.
+   Seeder mengisi 17 collection utama.
 3. Pasang paket:
    ```
    npm install
