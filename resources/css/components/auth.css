@@ -1,4 +1,7 @@
 @layer components {
-  .auth { @apply grid gap-5 md:grid-cols-2 max-w-4xl mx-auto items-start; }
-  .demo td { @apply border-0 p-1; }
+  .auth { @apply max-w-md mx-auto; }
+  .auth .card { @apply p-7; }
+  .auth .form { @apply gap-5; }
+  .auth .btn { @apply justify-center py-3 mt-2 text-base; }
+  .auth .muted { @apply mt-5; }
 }

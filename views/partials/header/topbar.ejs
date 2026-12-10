@@ -1,6 +1,6 @@
-<header class="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-teal/30">
+<header class="sticky top-0 z-30 bg-cream/90 backdrop-blur border-b border-teal/30">
   <div class="max-w-6xl mx-auto px-5 flex flex-wrap items-center gap-4 min-h-[64px]">
-    <%- include('../../components/ui/brand', { href: !user || user.role === 'pasien' ? '/' : '/' + user.role }) %>
+    <%- include('../../components/ui/brand', { size: 'lg', href: !user || user.role === 'pasien' ? '/' : '/' + user.role }) %>
     <% if (user) { %>
       <%- include('nav-menu') %>
       <%- include('user-menu') %>

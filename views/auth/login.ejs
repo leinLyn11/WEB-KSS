@@ -11,14 +11,5 @@
     <% if (role === 'pasien') { %><p class="muted">Belum punya akun? <a href="/register">Daftar sebagai pasien</a></p><% } %>
     <% if (role === 'pasien') { %><p class="muted"><a href="/">&larr; Kembali ke beranda</a></p><% } %>
   </div>
-  <div class="card demo">
-    <h3>Akun demo</h3>
-    <table>
-      <% if (role === 'admin') { %><tr><td>Admin</td><td><code>admin</code> / <code>admin123</code></td></tr><% } %>
-      <% if (role === 'dokter') { %><tr><td>Dokter</td><td><code>dokter1</code> ... <code>dokter6</code> / <code>dokter123</code></td></tr><% } %>
-      <% if (role === 'pemasok') { %><tr><td>Pemasok</td><td>akun pemasok dibuat admin lewat Data Master &rarr; Pemasok</td></tr><% } %>
-      <% if (role === 'pasien') { %><tr><td>Pasien</td><td><code>pasien1</code> ... <code>pasien11</code> / <code>pasien123</code></td></tr><% } %>
-    </table>
-  </div>
 </section>
 <%- include('../partials/foot') %>
